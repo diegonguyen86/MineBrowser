@@ -1,0 +1,142 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+## MineDownloads — integrated download manager
+
+minedownloads-button =
+    .label = Downloads
+    .tooltiptext = Downloads (multi-connection)
+
+minedownloads-panel-title = Downloads
+minedownloads-panel-empty = No downloads yet.
+minedownloads-panel-open-manager = Open download manager
+minedownloads-panel-pause-all = Pause all
+minedownloads-resume-all = Resume all
+
+minedownloads-manager-title = Download manager
+minedownloads-manager-heading = Downloads
+
+minedownloads-filter-all = All
+minedownloads-filter-running = In progress
+minedownloads-filter-completed = Completed
+minedownloads-filter-error = Failed
+
+minedownloads-category-video = Video
+minedownloads-category-audio = Music
+minedownloads-category-document = Documents
+minedownloads-category-archive = Compressed
+minedownloads-category-program = Programs
+minedownloads-category-image = Images
+minedownloads-category-other = Other
+
+minedownloads-add-links = Add links
+minedownloads-add-links-label = Paste one or more links (one per line):
+minedownloads-add-links-confirm = Download
+minedownloads-add-links-cancel = Cancel
+# $list: links that could not be added
+minedownloads-add-links-invalid = Could not add: { $list }
+minedownloads-search =
+    .placeholder = Search by name or link
+
+minedownloads-col-name = Name
+minedownloads-col-size = Size
+minedownloads-col-progress = Progress
+minedownloads-col-speed = Speed
+minedownloads-col-eta = Time left
+minedownloads-col-date = Added
+
+minedownloads-speed-limit = Speed limit:
+minedownloads-speed-unlimited = Unlimited
+
+# $done, $total: sizes; $speed: speed per second; $eta: time left
+minedownloads-status-active = { $done } of { $total } · { $speed } · { $eta } left
+minedownloads-status-queued = Waiting…
+minedownloads-status-paused = Paused
+# $size: file size
+minedownloads-status-completed = Completed · { $size }
+minedownloads-status-error = Failed
+minedownloads-status-removed = Removed
+
+minedownloads-action-pause = Pause
+minedownloads-action-resume = Resume
+minedownloads-action-cancel = Cancel
+minedownloads-action-open = Open
+minedownloads-action-show = Show in folder
+minedownloads-action-retry = Retry
+minedownloads-action-remove = Remove from list
+minedownloads-action-copy-link = Copy link
+minedownloads-action-delete-file = Delete file
+
+minedownloads-alert-completed-title = Download complete
+minedownloads-error-aria2-failed = The fast download engine could not start. { -brand-short-name } will use its standard downloader.
+
+## about:preferences → General → Downloads
+
+minedownloads-prefs-header =
+    .label = MineDownloads fast downloader
+minedownloads-prefs-enabled =
+    .label = Use MineDownloads for large files
+minedownloads-prefs-connections =
+    .label = Connections per file
+minedownloads-prefs-connections-option =
+    .label = { $value }
+minedownloads-prefs-max-concurrent =
+    .label = Files downloading at the same time
+minedownloads-prefs-max-concurrent-option =
+    .label = { $value }
+minedownloads-prefs-speed-limit =
+    .label = Speed limit
+minedownloads-prefs-speed-unlimited =
+    .label = Unlimited
+minedownloads-prefs-speed-option =
+    .label = { $mb } MB/s
+minedownloads-prefs-min-size =
+    .label = Only take over files larger than
+minedownloads-prefs-min-size-any =
+    .label = Any size
+minedownloads-prefs-min-size-option =
+    .label = { $mb } MB
+minedownloads-prefs-exclude =
+    .label = Leave these file types to { -brand-short-name } (comma separated)
+minedownloads-prefs-categorize =
+    .label = Sort downloads into folders by type (Video, Music, Documents…)
+minedownloads-prefs-hide-native =
+    .label = Hide the standard downloads button
+minedownloads-prefs-notify =
+    .label = Show a notification when a download finishes
+
+minemedia-download = Download
+# Accessible name of the quality dropdown next to the Download button.
+minemedia-quality-button = Choose quality
+minemedia-queued = Download added. Open Downloads to see progress.
+minemedia-stream-pending = This stream needs the HLS/DASH resolver, which is not ready yet.
+minemedia-failed = Could not start this download.
+minemedia-proxy-unsupported = This proxy configuration is not supported by the media downloader.
+minemedia-probing = Looking for qualities…
+minemedia-unsupported = This page’s video cannot be downloaded.
+minemedia-drm = This video is protected (DRM) and cannot be downloaded.
+minemedia-ytdlp-missing = The video downloader (yt-dlp) is missing from this installation.
+# Variables:
+#   $height (String) - video height in pixels, e.g. 1080
+minemedia-choice-video = { $height }p MP4
+minemedia-choice-best = Best quality MP4
+minemedia-choice-audio = Audio only (MP3)
+minemedia-choice-direct = Original file
+# $kind is "HLS" or "DASH": a stream the browser saw the page load.
+minemedia-choice-stream = { $kind } stream (best quality)
+# Short labels shown on the dropdown button itself.
+minemedia-short-best = Best
+minemedia-short-audio = MP3
+minemedia-short-direct = File
+minemedia-timeout = The site took too long to answer. Try again.
+# $message is the downloader's own error text (often in English).
+minemedia-error = Could not read this video: { $message }
+
+## "Download video & audio" toolbar button and panel
+
+minemedia-panel-button =
+    .label = Download video & audio
+    .tooltiptext = Download video & audio from this page
+minemedia-panel-title = Download video & audio
+minemedia-panel-empty = No video found on this page yet. Play the video, then open this again.

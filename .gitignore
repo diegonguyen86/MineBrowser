@@ -1,0 +1,19 @@
+# Build & log
+logs/
+obj-*/
+dist/
+*.mar
+
+# Binary bên thứ ba: chỉ lưu LICENSE, VERSION, SHA256SUMS trong git
+third_party/**/*.exe
+third_party/**/*.dll
+tools/*.exe
+
+# Khoá & bí mật — không bao giờ commit
+keys/
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+*.secret

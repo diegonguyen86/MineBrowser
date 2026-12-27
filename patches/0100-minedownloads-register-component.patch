@@ -1,0 +1,12 @@
+diff --git a/browser/components/moz.build b/browser/components/moz.build
+index d1d769ab09..3c3a455d01 100644
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -46,6 +46,7 @@ DIRS += [
+     "ipprotection",
+     "messagepreview",
+     "migration",
++    "minedownloads",  # MineBrowser: integrated download manager
+     "mozcachedohttp",
+     "multilineeditor",
+     "newtab",

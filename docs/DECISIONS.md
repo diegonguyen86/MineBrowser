@@ -1,0 +1,83 @@
+# Nhật ký quyết định
+
+Mỗi khi agent chọn khác tài liệu, gặp tài liệu sai so với source Firefox thật, hoặc phải giả định điều gì, ghi 1 mục ở **đầu** danh sách (mới nhất ở trên).
+
+Mẫu:
+```
+## D-013 — Ghi Build ID mới khi đóng gói; nhãn chất lượng theo trình phát (T4.2, 2026-12-27)
+- Thực tế: lõi dựng sẵn giữ nguyên Build ID, nên profile cũ chạy tiếp JS trong startupCache sau khi cập nhật ("This page's video cannot be downloaded").
+- Quyết định: postprocess.ps1 ghi thời điểm đóng gói vào Build ID của firefox.exe/minebrowser.exe. xul.dll giữ nguyên vì tiến trình con so ID của nó.
+- Nhãn "1080p" lấy từ tên của YouTube, trang khác quy đổi theo khung 16:9 (phim 3840x1600 là 2160p); yt-dlp vẫn nhận chiều cao pixel thật.
+
+## D-NNN — <tiêu đề ngắn>  (task Tx.y, YYYY-MM-DD)
+- Bối cảnh: tài liệu nói gì / vấn đề gặp phải
+- Thực tế: tìm thấy gì trong source (đường dẫn file:dòng)
+- Quyết định: đã chọn gì
+- Lý do + phương án đã loại
+- Ảnh hưởng: file/tài liệu đã cập nhật theo
+```
+
+## D-012 — Tải video mọi trang bằng yt-dlp sidecar  (T4.2+, 2026-12-21)
+- Bối cảnh: người dùng muốn tải video như Cốc Cốc (YouTube, Facebook, TikTok…). Các trang này phát qua MSE (`blob:`), không có file để tải; spec cũ chờ T4.3–T4.4 (ffmpeg HLS/DASH).
+- Quyết định: đóng gói `yt-dlp.exe` (third_party/yt-dlp, kiểm SHA2-256SUMS) như aria2. Nút "Tải video" hiện trên mọi `<video>` không DRM; bấm vào thì parent chạy `yt-dlp -J` trên URL tài liệu (không lấy từ trang), hiện menu chất lượng; chọn xong thì yt-dlp tự tải (xử lý cả DASH/HLS, ghép bằng ffmpeg), MineDownloadService quản lý tiến trình/tạm dừng/huỷ như item thường (`engine: "ytdlp"`).
+- Bảo mật: trang chỉ gửi id của lựa chọn; selector, URL, cookie đều do parent quyết định. Định dạng `has_drm` bị loại. Cookie chỉ gửi cho site không phải Google/YouTube, qua file tạm xoá ngay sau khi chạy.
+- Lý do + phương án đã loại: tự viết bộ giải YouTube (đổi liên tục); chép luồng MSE khi phát (phải xem hết video). yt-dlp tải bằng downloader riêng (không qua aria2) để có tiến trình; `--concurrent-fragments` theo pref số kết nối.
+- Ảnh hưởng: YtDlp.sys.mjs, MineDownloadService, MineMedia*, apply.ps1/postprocess.ps1/moz.build, KNOWN-ISSUES. ffmpeg + JS runtime (deno/node) đang lấy từ PATH của máy dev; bản phát hành phải đóng gói (T4.3).
+- Phát hiện kèm: sự kiện media của JSWindowActor có lúc không tới actor (video lỗi sớm, preload="none", tải từ cache) → thêm quét lúc DOMContentLoaded và khi sniffer thấy response media.
+
+## D-009 — Browser shell riêng và WebExtensions là hợp đồng tương thích (T3.0, 2026-12-11)
+- Bối cảnh: mục tiêu sản phẩm là browser dùng Gecko làm lõi, giao diện riêng nhẹ, downloader video là tính năng chính và người dùng cần extension.
+- Thực tế: Firefox desktop cung cấp WebExtensions; extension cũ kiểu overlay/XUL không còn là mục tiêu. MV3 có từ Firefox 109 nhưng API/manifest key có khác biệt giữa Firefox và Chromium.
+- Quyết định: giữ WebExtensions chuẩn của Firefox, thiết kế shell MineBrowser riêng theo từng pha, chỉ thêm `browser.mineMedia` sau khi chứng minh WebExtensions chuẩn không đủ.
+- Lý do: giữ tương thích extension mà không buộc extension gọi privileged code; giảm patch vào Firefox core.
+- Ảnh hưởng: thêm docs/08-product-ui-and-extension-spec.md, docs/09-extension-compatibility.md, design/minebrowser-ui-wireframe.svg; roadmap đổi T3 thành shell/extension và T4 thành video.
+
+## D-011 — Proxy theo Necko và nút video trong AnonymousContent (review T3–T4, 2026-12-21)
+- Bối cảnh: review phần T3.1–T4.2 (do agent khác làm) thấy: `manualProxy()` coi proxy hệ thống (`network.proxy.type` = 5, mặc định) là "không hỗ trợ" nên mọi lượt tải và nút "Tải video" đều rơi về Firefox; test che lỗi vì ép proxy = 0. Nút video được chèn vào DOM trang và actor nghe scroll/MutationObserver trên mọi trang http(s).
+- Thực tế: `nsIProtocolProxyService.asyncResolve` trả route thật cho từng URL (PAC/WPAD/hệ thống). `Document.insertAnonymousContent()` (dom/webidl/Document.webidl) cho lớp phủ trang không thấy được, như ScreenshotsOverlayChild.
+- Quyết định: `MineDownloadService.proxyFor(url)` thay `manualProxy()`, proxy truyền theo từng lượt tải (`all-proxy`), không còn `--all-proxy` toàn cục. Actor MineMedia chỉ tạo khi có sự kiện media (`loadstart`, `loadedmetadata`, `emptied`, `encrypted`); nút nằm trong AnonymousContent; scroll/resize chỉ nghe khi đang có video. Chỉ URL đang phát trực tiếp trong `<video>` mới được tải; candidate chỉ thấy qua mạng (có thể là segment MSE) không được lưu thành video. Bỏ cờ `partial` theo mã 206 vì `<video>` luôn tải bằng Range.
+- Lý do: dùng đúng cấu hình mạng của người dùng; trang không đọc, gỡ hay giả click được nút; trang không có video không tốn gì.
+- Ảnh hưởng: MineDownloadService, Aria2Process, MineDownloadInterceptor, MineMedia*.sys.mjs, test browser_mine_media_button.js, 03 mục 4.3, KNOWN-ISSUES.
+
+## D-010 — Wrapper mach dùng Python UTF-8 và không dừng vì stty (T3.1, 2026-12-12)
+- Bối cảnh: MozillaBuild có Python ở `C:\mozilla-build\python3`, nhưng wrapper chưa đưa thư mục đó vào PATH; PowerShell còn coi cảnh báo `stty` của login shell là lỗi terminating.
+- Thực tế: `mach` báo thiếu `python3`, sau đó formatter lint báo lỗi code page cp1252.
+- Quyết định: helper thêm Python MozillaBuild vào PATH, đặt `PYTHONIOENCODING=utf-8`/`PYTHONUTF8=1`, và cho native bash command chạy qua `ErrorActionPreference=Continue` để nhận exit code thật của mach.
+- Lý do: giữ nguyên môi trường MozillaBuild, không sửa Windows global settings.
+- Ảnh hưởng: `scripts/mach.ps1`; build, test và lint tiếp tục ghi exit code thật.
+
+---
+
+## D-008 — Đóng gói aria2c.exe (T2.3, 2026-12-10)
+- Nguồn: aria2 1.37.0 win-64bit-build1 từ GitHub chính thức, người dùng cho phép tải. Upstream không công bố checksum và exe không ký → ghi SHA256 lần đầu (third_party/aria2/SHA256SUMS); apply.ps1 và postprocess.ps1 đều kiểm lại.
+- Vị trí: thư mục app `<install>/browser/aria2c.exe` (XCurProcD). Bản dev: FINAL_TARGET_FILES trong moz.build. Bản đóng gói: postprocess.ps1 chép (package-manifest không biết file này). Binary không commit (.gitignore).
+
+## D-007 — Giữ firefox.exe, thêm minebrowser.exe (T0.4, 2026-12-10)
+- Thực tế: browser/app/pbproxy/pbproxy.cpp:60 ghép cứng `MOZ_APP_NAME ".exe"` → private_browsing.exe luôn gọi firefox.exe. Đổi MOZ_APP_NAME cần build lại lõi (trái D-002).
+- Quyết định: postprocess.ps1 giữ firefox.exe, tạo minebrowser.exe (cùng binary) cho shortcut; rcedit đổi icon + ProductName/FileDescription/CompanyName cho cả firefox.exe, minebrowser.exe, private_browsing.exe. Exe gốc vốn không ký nên rcedit không phá chữ ký nào.
+
+## D-006 — Khởi động trình tải qua category manifest, chỉ 2 patch (T2.1, 2026-12-10)
+- Bối cảnh: 03 dự kiến sửa BrowserGlue để khởi động.
+- Thực tế: Fx153 có category `browser-first-window-ready`, `browser-window-delayed-startup`, `browser-quit-application-granted` (mẫu: browser/components/tabnotes).
+- Quyết định: `minedownloads.manifest` đăng ký 3 hàm của MineDownloadsUI. Chỉ còn 2 patch: 0100 (thêm "minedownloads" vào DIRS của browser/components/moz.build) và 0101 (móc trong HelperAppDlg.sys.mjs, bọc try/catch, lỗi thì Firefox tự tải).
+- Ctrl+J: bắt sự kiện `command` của `Tools:Downloads` ở pha capture, không cần patch browser-sets.js.
+
+## D-005 — Không dùng session file của aria2; tự quản GID (T2.5, 2026-12-10)
+- Quyết định: mỗi mục có GID 16 hex do ta sinh, lưu trong `<profile>/minedownloads.json` (ghi nguyên tử qua tmpPath). Khi khởi động lại trình duyệt hoặc aria2, các mục chưa xong được addUri lại cùng GID/dir/out và aria2 tiếp tục nhờ file `.aria2` + `--continue=true`.
+- Lý do: session file chứa header (cookie) dạng rõ; tự quản giúp không bao giờ lưu cookie xuống đĩa (header tính lại lúc tiếp tục). Mục ẩn danh không bao giờ được lưu.
+
+## D-004 — Prefs của MineBrowser đặt trong firefox-branding.js (T1.2, 2026-12-10)
+- Thực tế: defaults/preferences được nạp theo thứ tự chữ cái ngược nên firefox-branding.js nạp sau firefox.js và thắng (test_branding_prefs.js khẳng định app.normandy.enabled=false ghi đè firefox.js).
+- Quyết định: không patch firefox.js; mọi pref mặc định nằm ở src/browser/branding/minebrowser/pref/firefox-branding.js.
+
+## D-003 — Bỏ 6 pref trong 04 vì không tồn tại ở Fx153 (T1.2, 2026-12-10)
+- Đã tra source: extensions.pocket.enabled, browser.shopping.experience2023.enabled, network.predictor.enabled, browser.ping-centre.telemetry, browser.newtabpage.activity-stream.feeds.telemetry, browser.low_commit_space_threshold_mb không còn được đọc ở đâu.
+- Quyết định: không đặt (pref chết chỉ gây nhầm). docs/04 đã đánh dấu.
+
+## D-002 — Không tự biên dịch lõi Gecko (2026-12-07, người dùng quyết định)
+- Quyết định: dùng artifact build (lõi đã biên dịch sẵn của Mozilla). MineBrowser chỉ gồm frontend, branding, tính năng.
+- Hệ quả: không PGO/LTO/AVX2 riêng; không sửa C++; đổi tên exe và icon bằng hậu xử lý; dùng cơ chế cập nhật đơn giản. Xem 01 mục 1.1.
+
+## D-001 — Trình tải dùng aria2 sidecar (2026-12-07)
+- Quyết định: dùng aria2c.exe qua JSON-RPC, không tự viết bộ tải đa luồng. Trường hợp không chuyển giao được (POST, auth, blob, proxy phức tạp) thì để Firefox tự tải.
+- Xem 01 mục 4, 03 mục 4–5.

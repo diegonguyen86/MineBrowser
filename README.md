@@ -1,0 +1,73 @@
+<p align="center"><img src="design/brand/logo.svg" width="128" alt="Logo MineBrowser: thuyền giấy trên sóng"></p>
+
+# MineBrowser
+
+Trình duyệt cho Windows dùng lõi Firefox (Gecko), có sẵn trình tải xuống đa luồng và nút tải video ngay trên trang.
+
+> Dự án cá nhân, đang phát triển. Không liên kết với Mozilla. "Firefox" là thương hiệu của Mozilla Foundation.
+
+## Tính năng
+- **Tải video và audio:** rê chuột lên video để hiện nút Download và chọn chất lượng, hoặc mở bảng "Tải video & audio" trên thanh công cụ. Có xuất MP3. Dùng [yt-dlp](https://github.com/yt-dlp/yt-dlp).
+- **Bắt luồng HLS/DASH** mà trang đang phát, khi yt-dlp không biết trang đó.
+- **Tải tệp đa luồng** bằng [aria2](https://github.com/aria2/aria2): tạm dừng, tải tiếp, kể cả sau khi mở lại trình duyệt.
+- Tắt sẵn telemetry và một số tính năng thừa. Vẫn cài được tiện ích của Firefox.
+
+## Giới hạn
+- Không tải nội dung có DRM (Netflix, một số video Vimeo...).
+- Cần `ffmpeg` trên PATH để ghép hình với tiếng và xuất MP3, và `deno` hoặc `node` để tải từ YouTube.
+- Exe chưa ký số nên Windows SmartScreen có thể cảnh báo.
+- Chưa có tự động cập nhật. Giao diện bản đóng gói hiện là tiếng Anh.
+- Danh sách đầy đủ: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+
+## Build trên Windows
+Dự án không biên dịch lõi: `mach` tải lõi Gecko dựng sẵn của Mozilla rồi đóng gói giao diện của MineBrowser lên trên.
+
+Cần có: [MozillaBuild](https://firefox-source-docs.mozilla.org/setup/windows_build.html) ở `C:\mozilla-build`, Git, PowerShell 7 và khoảng 25 GB trống. Mã nguồn Firefox mặc định nằm ở `D:\mozbuild\engine` (đổi bằng tham số `-Engine`).
+
+Tải ba tệp exe sau, không có trong repo. Script sẽ kiểm SHA256 trước khi dùng:
+
+| Tệp | Nguồn và phiên bản |
+|---|---|
+| `third_party\aria2\aria2c.exe` | [VERSION](third_party/aria2/VERSION) |
+| `third_party\yt-dlp\yt-dlp.exe` | [VERSION](third_party/yt-dlp/VERSION) |
+| `tools\rcedit-x64.exe` | [RCEDIT-VERSION](tools/RCEDIT-VERSION) |
+
+```powershell
+scripts\fetch.ps1                 # lấy mã nguồn Firefox theo upstream.json
+scripts\mach.ps1 bootstrap        # lần đầu: chọn "Firefox for Desktop Artifact Mode"
+scripts\apply.ps1                 # chép src/ và áp patches/
+scripts\mach.ps1 build
+scripts\mach.ps1 package
+scripts\postprocess.ps1           # tạo dist\MineBrowser\minebrowser.exe
+scripts\installer.ps1             # tạo bộ cài dist\MineBrowser-Setup-<phiên bản>.exe
+```
+
+Chạy test:
+
+```powershell
+scripts\mach.ps1 test browser/components/minedownloads/test/browser
+scripts\mach.ps1 xpcshell-test browser/components/minedownloads/test/unit
+```
+
+## Cấu trúc
+| Thư mục | Nội dung |
+|---|---|
+| `src/` | Mã của MineBrowser; phần chính ở `src/browser/components/minedownloads/` |
+| `patches/` | Các bản vá nhỏ lên mã Firefox |
+| `scripts/` | Lấy mã, áp bản vá, build, đóng gói |
+| `installer/` | Bộ cài NSIS: cài cho người dùng hiện tại, không cần quyền quản trị |
+| `docs/` | Thiết kế, quyết định kỹ thuật, lỗi đã biết |
+| `design/` | Logo và bộ nhận diện "Bé Thuyền" |
+
+`GEMINI.md`, `PROGRESS.md`, `reports/` và `.agents/` là quy tắc và nhật ký làm việc của AI agent trong dự án.
+
+## Bảo mật
+- aria2 chỉ nghe trên `127.0.0.1`, cổng và khóa ngẫu nhiên mỗi lần chạy. Cookie không được lưu cùng danh sách tải.
+- MineBrowser không tự cập nhật: khi Firefox ESR có bản vá, cần đổi `upstream.json` và build lại.
+- Phát hiện lỗ hổng: đừng mở issue công khai kèm chi tiết khai thác; hãy mở issue ngắn xin kênh liên hệ riêng.
+
+## Sử dụng có trách nhiệm
+Chỉ tải nội dung bạn có quyền tải. Một số trang, trong đó có YouTube, cấm tải trong điều khoản dịch vụ. Người dùng tự chịu trách nhiệm về bản quyền.
+
+## Giấy phép
+[Mozilla Public License 2.0](LICENSE), trừ tệp có ghi khác ở đầu tệp. Thành phần bên thứ ba: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

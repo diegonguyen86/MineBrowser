@@ -1,0 +1,10 @@
+[DEFAULT]
+firefox-appdir = "browser"
+
+["test_aria2_client.js"]
+
+["test_branding_prefs.js"]
+
+["test_utils.js"]
+
+["test_ytdlp.js"]

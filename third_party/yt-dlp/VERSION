@@ -1,0 +1,8 @@
+yt-dlp 2026.12.12 (yt-dlp.exe, Windows x64, PyInstaller one-file)
+source: https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe
+checksums: SHA2-256SUMS from the same release (verified by scripts/apply.ps1 and postprocess.ps1)
+license: Unlicense (public domain); the exe also bundles Python and libraries under their own licenses
+  (see the release's THIRD_PARTY_LICENSES before shipping a public build)
+downloaded: 2026-12-21, user-approved
+runtime needs: ffmpeg (merge video+audio, MP3) and a JS runtime (deno or node) for YouTube;
+  dev machines use the ones on PATH, a public build must bundle them (KNOWN-ISSUES)

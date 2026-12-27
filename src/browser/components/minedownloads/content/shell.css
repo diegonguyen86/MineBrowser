@@ -1,0 +1,60 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* MineBrowser shell v1: keep core browser controls and remove secondary chrome. */
+/* The shell owns these product tokens; Firefox's token suggestions do not map
+ * to the MineBrowser visual contract in docs/08-product-ui-and-extension-spec.md. */
+/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+
+:root[minebrowser-shell] {
+  --minebrowser-accent: #45c7f0;
+  --minebrowser-toolbar-bg: light-dark(#f7f8fa, #171a20);
+  --minebrowser-toolbar-border: light-dark(#d8dee6, #303844);
+}
+
+:root[minebrowser-shell] #firefox-view-button,
+:root[minebrowser-shell] #fxa-toolbar-menu-button,
+:root[minebrowser-shell] #smartwindow-ask-button {
+  display: none;
+}
+
+:root[minebrowser-shell] #TabsToolbar,
+:root[minebrowser-shell] #nav-bar {
+  background: var(--minebrowser-toolbar-bg);
+  border-bottom: 1px solid var(--minebrowser-toolbar-border);
+}
+
+:root[minebrowser-shell] #TabsToolbar {
+  min-height: 38px;
+}
+
+:root[minebrowser-shell] #nav-bar {
+  padding-block: 4px;
+}
+
+:root[minebrowser-shell] #urlbar {
+  min-height: 36px;
+  border-radius: 10px;
+  border-color: var(--minebrowser-toolbar-border);
+  box-shadow: none;
+}
+
+:root[minebrowser-shell] #urlbar[focused="true"] {
+  border-color: var(--minebrowser-accent);
+  outline: 2px solid color-mix(in srgb, var(--minebrowser-accent) 35%, transparent);
+  outline-offset: 1px;
+}
+
+:root[minebrowser-shell] #tabbrowser-tabs {
+  --tab-min-height: 34px;
+}
+
+:root[minebrowser-shell] #tabbrowser-tabs .tabbrowser-tab {
+  border-radius: 8px 8px 0 0;
+  margin-inline: 2px;
+}
+
+:root[minebrowser-shell] #minedownloads-button {
+  list-style-image: url("chrome://browser/skin/downloads/downloads.svg");
+}

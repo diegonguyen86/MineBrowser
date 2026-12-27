@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome:; img-src chrome: moz-icon:; style-src chrome: 'unsafe-inline'; object-src 'none'"
+    />
+    <title data-l10n-id="minedownloads-manager-title"></title>
+    <link rel="icon" href="chrome://branding/content/icon32.png" />
+    <link rel="localization" href="branding/brand.ftl" />
+    <link rel="localization" href="browser/minedownloads.ftl" />
+    <link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <link
+      rel="stylesheet"
+      href="chrome://browser/content/minedownloads/manager.css"
+    />
+    <script src="chrome://browser/content/minedownloads/manager.js"></script>
+  </head>
+  <body>
+    <nav id="sidebar">
+      <h1 data-l10n-id="minedownloads-manager-heading"></h1>
+      <ul id="filters">
+        <li>
+          <button
+            data-filter="all"
+            class="selected"
+            data-l10n-id="minedownloads-filter-all"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="running"
+            data-l10n-id="minedownloads-filter-running"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="completed"
+            data-l10n-id="minedownloads-filter-completed"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="error"
+            data-l10n-id="minedownloads-filter-error"
+          ></button>
+        </li>
+        <li class="separator"></li>
+        <li>
+          <button
+            data-filter="category:video"
+            data-l10n-id="minedownloads-category-video"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="category:audio"
+            data-l10n-id="minedownloads-category-audio"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="category:document"
+            data-l10n-id="minedownloads-category-document"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="category:archive"
+            data-l10n-id="minedownloads-category-archive"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="category:program"
+            data-l10n-id="minedownloads-category-program"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="category:image"
+            data-l10n-id="minedownloads-category-image"
+          ></button>
+        </li>
+        <li>
+          <button
+            data-filter="category:other"
+            data-l10n-id="minedownloads-category-other"
+          ></button>
+        </li>
+      </ul>
+    </nav>
+
+    <main>
+      <header id="toolbar">
+        <button
+          id="add-button"
+          class="primary"
+          data-l10n-id="minedownloads-add-links"
+        ></button>
+        <button
+          id="pause-all"
+          data-l10n-id="minedownloads-panel-pause-all"
+        ></button>
+        <button
+          id="resume-all"
+          data-l10n-id="minedownloads-resume-all"
+        ></button>
+        <input id="search" type="search" data-l10n-id="minedownloads-search" />
+      </header>
+
+      <section id="add-box" hidden="hidden">
+        <label
+          for="add-urls"
+          data-l10n-id="minedownloads-add-links-label"
+        ></label>
+        <textarea id="add-urls" rows="4" spellcheck="false"></textarea>
+        <div class="row">
+          <button
+            id="add-confirm"
+            class="primary"
+            data-l10n-id="minedownloads-add-links-confirm"
+          ></button>
+          <button
+            id="add-cancel"
+            data-l10n-id="minedownloads-add-links-cancel"
+          ></button>
+          <span id="add-error" class="error"></span>
+        </div>
+      </section>
+
+      <table id="downloads">
+        <thead>
+          <tr>
+            <th class="col-name" data-l10n-id="minedownloads-col-name"></th>
+            <th class="col-size" data-l10n-id="minedownloads-col-size"></th>
+            <th
+              class="col-progress"
+              data-l10n-id="minedownloads-col-progress"
+            ></th>
+            <th class="col-speed" data-l10n-id="minedownloads-col-speed"></th>
+            <th class="col-eta" data-l10n-id="minedownloads-col-eta"></th>
+            <th class="col-date" data-l10n-id="minedownloads-col-date"></th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" data-l10n-id="minedownloads-panel-empty"></p>
+
+      <footer id="statusbar">
+        <span id="total-speed"></span>
+        <label>
+          <span data-l10n-id="minedownloads-speed-limit"></span>
+          <select id="speed-limit">
+            <option
+              value="0"
+              data-l10n-id="minedownloads-speed-unlimited"
+            ></option>
+            <option value="1024">1 MB/s</option>
+            <option value="5120">5 MB/s</option>
+            <option value="10240">10 MB/s</option>
+          </select>
+        </label>
+      </footer>
+    </main>
+
+    <div id="context-menu" role="menu" hidden="hidden">
+      <button
+        data-action="open"
+        data-l10n-id="minedownloads-action-open"
+      ></button>
+      <button
+        data-action="show"
+        data-l10n-id="minedownloads-action-show"
+      ></button>
+      <button
+        data-action="copy"
+        data-l10n-id="minedownloads-action-copy-link"
+      ></button>
+      <button
+        data-action="retry"
+        data-l10n-id="minedownloads-action-retry"
+      ></button>
+      <button
+        data-action="remove"
+        data-l10n-id="minedownloads-action-remove"
+      ></button>
+      <button
+        data-action="delete"
+        data-l10n-id="minedownloads-action-delete-file"
+      ></button>
+    </div>
+  </body>
+</html>

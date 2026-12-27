@@ -1,0 +1,48 @@
+diff --git a/browser/components/preferences/main.inc.xhtml b/browser/components/preferences/main.inc.xhtml
+index f6badc31b6..deacb48136 100644
+--- a/browser/components/preferences/main.inc.xhtml
++++ b/browser/components/preferences/main.inc.xhtml
+@@ -148,6 +148,9 @@
+ <!-- Downloads -->
+ <html:setting-group groupid="downloads" data-category="paneGeneral" data-srd-migrated="" hidden="true"/>
+ 
++<!-- MineBrowser: MineDownloads -->
++<html:setting-group groupid="mineDownloads" data-category="paneGeneral" data-srd-migrated="" hidden="true"/>
++
+ <!-- Applications -->
+ <groupbox id="applicationsGroup" data-category="paneGeneral" hidden="true" data-srd-migrated=""
+   data-srd-groupid="applications">
+diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
+index b3ffca79af..4f2e1913b6 100644
+--- a/browser/components/preferences/main.js
++++ b/browser/components/preferences/main.js
+@@ -65,6 +65,8 @@ importIntoWindow("chrome://browser/content/preferences/config/appearance.mjs");
+ importIntoWindow(
+   "chrome://browser/content/preferences/config/tabs-browsing.mjs"
+ );
++// MineBrowser: MineDownloads settings block.
++importIntoWindow("chrome://browser/content/minedownloads/preferences.mjs");
+ 
+ // Constants & Enumeration Values
+ const TYPE_PDF = "application/pdf";
+@@ -836,6 +838,7 @@ var gMainPane = {
+     initSettingGroup("tabs");
+     initSettingGroup("profiles");
+     initSettingGroup("profilePane");
++    initSettingGroup("mineDownloads");
+ 
+     setEventListener("manageBrowserLanguagesButton", "command", function () {
+       gMainPane.showBrowserLanguagesSubDialog({ search: false });
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index c76a0647e1..637616ff44 100644
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -260,7 +260,7 @@ const CONFIG_PANES = Object.freeze({
+   downloads: {
+     l10nId: "pane-downloads3",
+     iconSrc: "chrome://browser/skin/downloads/downloads.svg",
+-    groupIds: ["downloads", "applications"],
++    groupIds: ["downloads", "mineDownloads", "applications"],
+     module: "chrome://browser/content/preferences/config/downloads.mjs",
+     visible: () =>
+       Services.prefs.getBoolPref("browser.settings-redesign.enabled", false),

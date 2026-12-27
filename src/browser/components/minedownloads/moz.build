@@ -1,0 +1,36 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+# MineBrowser: integrated download manager (docs/03-download-manager-spec.md).
+
+MOZ_SRC_FILES += [
+    "Aria2Client.sys.mjs",
+    "Aria2Process.sys.mjs",
+    "MineBrowserShell.sys.mjs",
+    "MineDownloadInterceptor.sys.mjs",
+    "MineDownloadService.sys.mjs",
+    "MineDownloadsUI.sys.mjs",
+    "MineDownloadUtils.sys.mjs",
+    "MineMediaChild.sys.mjs",
+    "MineMediaPanel.sys.mjs",
+    "MineMediaParent.sys.mjs",
+    "MineMediaRegistry.sys.mjs",
+    "MineMediaSniffer.sys.mjs",
+    "YtDlp.sys.mjs",
+]
+
+EXTRA_COMPONENTS += [
+    "minedownloads.manifest",
+]
+
+JAR_MANIFESTS += ["jar.mn"]
+
+# aria2c.exe and yt-dlp.exe are copied here by scripts/apply.ps1 from
+# third_party/ (checked against their checksum files); they land in the app
+# directory (<install>/browser, XCurProcD).
+if CONFIG["OS_ARCH"] == "WINNT":
+    FINAL_TARGET_FILES += ["third_party/aria2c.exe", "third_party/yt-dlp.exe"]
+
+BROWSER_CHROME_MANIFESTS += ["test/browser/browser.toml"]
+XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]

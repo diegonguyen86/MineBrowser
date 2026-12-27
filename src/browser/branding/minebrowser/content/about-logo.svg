@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- MineBrowser: thuyền giấy trên sóng (ban ngày) -->
+  <defs><clipPath id="sq"><rect x="32" y="32" width="960" height="960" rx="236"/></clipPath></defs>
+  <g clip-path="url(#sq)">
+    <rect width="1024" height="1024" fill="#C9B8F2"/>
+    <circle cx="300" cy="230" r="16" fill="#FFF7F0"/>
+    <circle cx="200" cy="380" r="10" fill="#FFF7F0"/>
+    <path d="M770 180 Q782 238 842 250 Q782 262 770 320 Q758 262 698 250 Q758 238 770 180Z" fill="#FFD88A"/>
+    <path d="M0 705 C140 665 260 745 400 705 S660 665 800 705 S980 745 1024 705 V1024 H0Z" fill="#9FD3E6"/>
+    <path d="M0 800 C160 770 300 830 460 800 S760 770 1024 810 V1024 H0Z" fill="#86C3DA"/>
+  </g>
+  <g fill="#EDE6FB" stroke="#EDE6FB" stroke-width="30" stroke-linejoin="round">
+    <polygon points="250,560 312,470 372,560"/>
+    <polygon points="774,560 712,470 652,560"/>
+  </g>
+  <g fill="#FFFDF8" stroke="#FFFDF8" stroke-width="30" stroke-linejoin="round">
+    <polygon points="250,560 774,560 690,690 334,690"/>
+    <polygon points="512,270 392,560 632,560"/>
+  </g>
+  <polygon points="512,290 512,548 622,548" fill="#EDE6FB"/>
+  <ellipse cx="418" cy="640" rx="24" ry="13" fill="#F4A6B4"/>
+  <ellipse cx="606" cy="640" rx="24" ry="13" fill="#F4A6B4"/>
+  <circle cx="458" cy="612" r="15" fill="#3E3560"/>
+  <circle cx="566" cy="612" r="15" fill="#3E3560"/>
+  <path d="M490 640 Q512 662 534 640" fill="none" stroke="#3E3560" stroke-width="12" stroke-linecap="round"/>
+</svg>

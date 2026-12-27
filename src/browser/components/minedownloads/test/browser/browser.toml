@@ -1,0 +1,16 @@
+[DEFAULT]
+support-files = ["file_media_candidate.html"]
+
+["browser_minedownloads_aria2.js"]
+
+["browser_minedownloads_ui.js"]
+
+["browser_minedownloads_prefs.js"]
+
+["browser_minebrowser_shell.js"]
+
+["browser_webextensions_compat.js"]
+
+["browser_mine_media_sniffer.js"]
+
+["browser_mine_media_button.js"]

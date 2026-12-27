@@ -1,0 +1,5 @@
+# Firefox gốc cùng tag, cùng kiểu artifact build — chỉ dùng làm mốc benchmark (T2.9).
+# Chạy trên engine đã reset sạch (không src/, không patch).
+ac_add_options --enable-application=browser
+ac_add_options --enable-artifact-builds
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-vanilla

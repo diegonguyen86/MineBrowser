@@ -1,0 +1,28 @@
+diff --git a/toolkit/mozapps/downloads/HelperAppDlg.sys.mjs b/toolkit/mozapps/downloads/HelperAppDlg.sys.mjs
+index 22f0e34439..10039c744e 100644
+--- a/toolkit/mozapps/downloads/HelperAppDlg.sys.mjs
++++ b/toolkit/mozapps/downloads/HelperAppDlg.sys.mjs
+@@ -327,6 +327,23 @@ export class nsUnknownContentTypeDialog {
+     }
+ 
+     (async () => {
++      // MineBrowser: hand eligible downloads to MineDownloads (aria2). Cancelling
++      // here is the same path as dismissing the file picker. Any failure inside
++      // maybeTakeOver() returns false, so Firefox saves the file as usual.
++      if (!aForcePrompt) {
++        try {
++          const { MineDownloadInterceptor } = ChromeUtils.importESModule(
++            "moz-src:///browser/components/minedownloads/MineDownloadInterceptor.sys.mjs"
++          );
++          if (await MineDownloadInterceptor.maybeTakeOver(aLauncher, aDefaultFileName)) {
++            aLauncher.saveDestinationAvailable(null);
++            return;
++          }
++        } catch (ex) {
++          // Not a MineBrowser build or module missing: keep Firefox behaviour.
++        }
++      }
++
+       if (!aForcePrompt) {
+         // Check to see if the user wishes to auto save to the default download
+         // folder without prompting. Note that preference might not be set.

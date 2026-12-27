@@ -1,0 +1,10 @@
+https://en.wikipedia.org/wiki/Firefox
+https://developer.mozilla.org/en-US/docs/Web/JavaScript
+https://github.com/mozilla-firefox/firefox
+https://news.ycombinator.com/
+https://vnexpress.net/
+https://www.bbc.com/news
+https://www.rust-lang.org/
+https://docs.python.org/3/
+https://www.w3.org/
+https://example.com/

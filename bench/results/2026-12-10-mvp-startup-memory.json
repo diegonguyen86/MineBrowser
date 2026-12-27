@@ -1,0 +1,219 @@
+{
+  "dist/Firefox-vanilla/fxvanilla.exe": {
+    "runs": [
+      {
+        "firstPaint": 612,
+        "sessionRestored": 1030,
+        "rssIdleMB": 555,
+        "rssSitesMB": 1419,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 504,
+          "webIsolated": 715,
+          "preallocated": 54,
+          "privilegedabout": 46,
+          "web": 22,
+          "utility": 17,
+          "socket": 7,
+          "extension": 43,
+          "rdd": 11
+        }
+      },
+      {
+        "firstPaint": 471,
+        "sessionRestored": 915,
+        "rssIdleMB": 518,
+        "rssSitesMB": 1493,
+        "tabs": 11,
+        "procs": 23,
+        "byType": {
+          "parent": 526,
+          "preallocated": 54,
+          "webIsolated": 742,
+          "webServiceWorker": 24,
+          "rdd": 10,
+          "extension": 46,
+          "privilegedabout": 45,
+          "utility": 17,
+          "web": 22,
+          "socket": 7
+        }
+      },
+      {
+        "firstPaint": 404,
+        "sessionRestored": 768,
+        "rssIdleMB": 528,
+        "rssSitesMB": 1324,
+        "tabs": 11,
+        "procs": 20,
+        "byType": {
+          "parent": 523,
+          "webIsolated": 605,
+          "utility": 16,
+          "preallocated": 54,
+          "web": 22,
+          "privilegedabout": 44,
+          "extension": 44,
+          "socket": 7,
+          "rdd": 10
+        }
+      },
+      {
+        "firstPaint": 422,
+        "sessionRestored": 800,
+        "rssIdleMB": 538,
+        "rssSitesMB": 1435,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 490,
+          "extension": 42,
+          "web": 22,
+          "webIsolated": 750,
+          "preallocated": 54,
+          "utility": 17,
+          "socket": 7,
+          "rdd": 10,
+          "privilegedabout": 44
+        }
+      },
+      {
+        "firstPaint": 389,
+        "sessionRestored": 820,
+        "rssIdleMB": 514,
+        "rssSitesMB": 1449,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 496,
+          "webIsolated": 751,
+          "preallocated": 54,
+          "web": 22,
+          "socket": 7,
+          "utility": 17,
+          "privilegedabout": 46,
+          "extension": 46,
+          "rdd": 10
+        }
+      }
+    ],
+    "speedometer": 16.2,
+    "median": {
+      "firstPaint": 422,
+      "sessionRestored": 820,
+      "rssIdleMB": 528,
+      "rssSitesMB": 1435,
+      "tabs": 11,
+      "procs": 22
+    }
+  },
+  "dist/MineBrowser/minebrowser.exe": {
+    "runs": [
+      {
+        "firstPaint": 610,
+        "sessionRestored": 1059,
+        "rssIdleMB": 576,
+        "rssSitesMB": 1452,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 496,
+          "preallocated": 54,
+          "webIsolated": 759,
+          "utility": 17,
+          "rdd": 11,
+          "socket": 7,
+          "privilegedabout": 46,
+          "web": 22,
+          "extension": 41
+        }
+      },
+      {
+        "firstPaint": 487,
+        "sessionRestored": 882,
+        "rssIdleMB": 544,
+        "rssSitesMB": 1376,
+        "tabs": 11,
+        "procs": 21,
+        "byType": {
+          "parent": 518,
+          "webIsolated": 660,
+          "utility": 17,
+          "preallocated": 54,
+          "extension": 44,
+          "socket": 7,
+          "web": 22,
+          "rdd": 10,
+          "privilegedabout": 46
+        }
+      },
+      {
+        "firstPaint": 414,
+        "sessionRestored": 779,
+        "rssIdleMB": 587,
+        "rssSitesMB": 1447,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 507,
+          "webIsolated": 738,
+          "web": 22,
+          "rdd": 10,
+          "utility": 17,
+          "socket": 7,
+          "preallocated": 54,
+          "extension": 46,
+          "privilegedabout": 46
+        }
+      },
+      {
+        "firstPaint": 392,
+        "sessionRestored": 776,
+        "rssIdleMB": 585,
+        "rssSitesMB": 1439,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 500,
+          "utility": 17,
+          "webIsolated": 742,
+          "preallocated": 54,
+          "privilegedabout": 44,
+          "socket": 7,
+          "extension": 43,
+          "rdd": 10,
+          "web": 22
+        }
+      },
+      {
+        "firstPaint": 421,
+        "sessionRestored": 809,
+        "rssIdleMB": 545,
+        "rssSitesMB": 1412,
+        "tabs": 11,
+        "procs": 22,
+        "byType": {
+          "parent": 484,
+          "utility": 16,
+          "webIsolated": 731,
+          "extension": 42,
+          "preallocated": 54,
+          "socket": 7,
+          "rdd": 10,
+          "web": 22,
+          "privilegedabout": 46
+        }
+      }
+    ],
+    "speedometer": 15.3,
+    "median": {
+      "firstPaint": 421,
+      "sessionRestored": 809,
+      "rssIdleMB": 576,
+      "rssSitesMB": 1439,
+      "tabs": 11,
+      "procs": 22
+    }
+  }
+}
