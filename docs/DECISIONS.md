@@ -17,6 +17,11 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-015 — Giao diện bộ cài bằng WPF, NSIS lo phần cài (T5.2, 2026-12-27)
+- Quyết định: minebrowser.nsi bung `MineSetupUI.exe` (installer/ui, C# + XAML) và để nó gọi lại chính bộ cài với `/S`. Luồng `/UPDATE`, `/S` và gỡ cài không đổi. Giao diện không chạy được thì dùng các trang MUI cũ.
+- Lý do: .NET Framework 4 và csc có sẵn trong Windows 10/11 nên không thêm phụ thuộc. Đã loại: vẽ bằng nsDialogs (không bo góc, không chuyển động, ảnh mờ ở DPI cao).
+- Khi không còn mã nguồn Firefox trên máy: `scripts\installer.ps1 -MakeNsis <makensis.exe> -Plugins <thư mục DLL>`.
+
 ## D-014 — Cập nhật bằng GitHub Releases (T5.4, 2026-12-27)
 - Quyết định: MineUpdater.sys.mjs đọc releases/latest mỗi ngày, so tag với pref `minebrowser.version` (phiên bản Firefox + số lần phát hành), hỏi người dùng, tải bộ cài, kiểm SHA-256, chạy với `/UPDATE`. Bộ cài chờ trình duyệt đóng, cài rồi mở lại đúng hồ sơ cũ.
 - Phương án đã loại: MAR của Mozilla (cần máy chủ và khoá ký riêng). `--disable-updater` làm libxul dựng sẵn crash vì thiếu UpdateServiceStub, nên patch 0103 chỉ tắt ở tầng giao diện và bỏ lịch kiểm tra nền.

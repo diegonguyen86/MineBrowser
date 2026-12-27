@@ -9,6 +9,8 @@ Trình duyệt cho Windows dùng lõi Firefox (Gecko), có sẵn trình tải xu
 ## Cài đặt
 Tải `MineBrowser-Setup-….exe` ở [bản phát hành mới nhất](https://github.com/diegonguyen86/MineBrowser/releases/latest) rồi chạy. Cần Windows 10 hoặc 11 bản 64-bit, không cần quyền quản trị. Trình duyệt tự báo khi có bản mới.
 
+<p align="center"><img src="docs/images/setup.png" width="560" alt="Cửa sổ cài đặt MineBrowser"></p>
+
 ## Tính năng
 - **Tải video và audio:** rê chuột lên video để hiện nút Download và chọn chất lượng, hoặc mở bảng "Tải video & audio" trên thanh công cụ. Có xuất MP3. Dùng [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Bắt luồng HLS/DASH** mà trang đang phát, khi yt-dlp không biết trang đó.
@@ -64,7 +66,7 @@ scripts\mach.ps1 xpcshell-test browser/components/minedownloads/test/unit
 | `src/` | Mã của MineBrowser; phần chính ở `src/browser/components/minedownloads/` |
 | `patches/` | Các bản vá nhỏ lên mã Firefox |
 | `scripts/` | Lấy mã, áp bản vá, build, đóng gói |
-| `installer/` | Bộ cài NSIS: cài cho người dùng hiện tại, không cần quyền quản trị |
+| `installer/` | Bộ cài NSIS, cửa sổ cài đặt ở `installer/ui/` (WPF) |
 | `docs/` | Thiết kế, quyết định kỹ thuật, lỗi đã biết |
 | `design/` | Logo và bộ nhận diện "Bé Thuyền" |
 

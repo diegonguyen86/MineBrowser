@@ -37,6 +37,9 @@ VIAddVersionKey LegalCopyright "MineBrowser Project. Based on Mozilla Firefox (M
 VIAddVersionKey FileVersion "${VERSION}"
 VIAddVersionKey ProductVersion "${VERSION}"
 
+; Mã thoát, dùng chung với installer\ui\Setup.cs: 0 xong, 1 người dùng huỷ, 3 Windows
+; không hợp, 4 trình duyệt đang mở, 5 thư mục có tệp khác, 6 không gỡ được bản cũ.
+
 Var AppId
 ; 1 khi trình duyệt tự gọi bộ cài để cập nhật (/UPDATE): không hỏi gì, chờ trình
 ; duyệt đóng, cài xong thì mở lại.
@@ -112,7 +115,7 @@ LangString SecDesktop ${LANG_ENGLISH} "Desktop shortcut"
       ${Continue}
     ${EndIf}
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(Running)" /SD IDCANCEL IDRETRY +3
-    SetErrorLevel 2
+    SetErrorLevel 4
     Quit
     Nop
   ${Loop}
@@ -121,6 +124,23 @@ LangString SecDesktop ${LANG_ENGLISH} "Desktop shortcut"
 Function SkipWhenUpdating
   ${If} $Updating == 1
     Abort
+  ${EndIf}
+FunctionEnd
+
+; Giao diện chính của bộ cài (installer\ui). Nó gọi lại tệp này với /S để cài.
+; Máy không chạy được giao diện đó thì dùng các trang MUI ở trên.
+Function ShowSetupWindow
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\MineSetupUI.exe" "${UI}"
+  ClearErrors
+  ExecWait `"$PLUGINSDIR\MineSetupUI.exe" "$EXEPATH" ${VERSION} ${SIZE_KB} "$INSTDIR"` $0
+  ${If} ${Errors}
+    Return
+  ${EndIf}
+  ${If} $0 == 0
+  ${OrIf} $0 == 1
+    SetErrorLevel $0
+    Quit
   ${EndIf}
 FunctionEnd
 
@@ -137,6 +157,8 @@ Function .onInit
   ${IfNot} ${Errors}
     StrCpy $Updating 1
     SetAutoClose true
+  ${ElseIfNot} ${Silent}
+    Call ShowSetupWindow
   ${EndIf}
 FunctionEnd
 
@@ -156,7 +178,7 @@ Section "$(SecApp)" S_APP
     ExecWait '"$INSTDIR\uninstall.exe" /S /UPGRADE _?=$INSTDIR' $0
     ${If} $0 != 0
       MessageBox MB_OK|MB_ICONSTOP "$(OldFailed)" /SD IDOK
-      SetErrorLevel 2
+      SetErrorLevel 6
       Quit
     ${EndIf}
     Delete "$INSTDIR\uninstall.exe"
@@ -168,7 +190,7 @@ Section "$(SecApp)" S_APP
       ${AndIf} $1 != ".."
         FindClose $0
         MessageBox MB_OK|MB_ICONSTOP "$(NotEmpty)" /SD IDOK
-        SetErrorLevel 2
+        SetErrorLevel 5
         Quit
       ${EndIf}
       FindNext $0 $1
@@ -209,6 +231,12 @@ Section "$(SecDesktop)" S_DESKTOP
   ; Người dùng đã bỏ biểu tượng thì cập nhật không tạo lại.
   ${If} $Updating == 1
   ${AndIfNot} ${FileExists} "$DESKTOP\${NAME}.lnk"
+    Return
+  ${EndIf}
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} "$0" "/NODESKTOP" $1
+  ${IfNot} ${Errors}
     Return
   ${EndIf}
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\minebrowser.exe"
