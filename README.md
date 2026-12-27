@@ -64,7 +64,7 @@ scripts\mach.ps1 xpcshell-test browser/components/minedownloads/test/unit
 ## Bảo mật
 - aria2 chỉ nghe trên `127.0.0.1`, cổng và khóa ngẫu nhiên mỗi lần chạy. Cookie không được lưu cùng danh sách tải.
 - MineBrowser không tự cập nhật: khi Firefox ESR có bản vá, cần đổi `upstream.json` và build lại.
-- Phát hiện lỗ hổng: đừng mở issue công khai kèm chi tiết khai thác; hãy mở issue ngắn xin kênh liên hệ riêng.
+- Phát hiện lỗ hổng: đừng mở issue công khai, hãy [báo riêng tại đây](https://github.com/diegonguyen86/MineBrowser/security/advisories/new).
 
 ## Sử dụng có trách nhiệm
 Chỉ tải nội dung bạn có quyền tải. Một số trang, trong đó có YouTube, cấm tải trong điều khoản dịch vụ. Người dùng tự chịu trách nhiệm về bản quyền.
