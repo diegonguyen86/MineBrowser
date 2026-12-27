@@ -82,6 +82,7 @@ if ($PSCmdlet.ShouldProcess($outFull, "Tạo lại từ $Source")) {
         Copy-Item (Join-Path $aria2Dir $f) (Join-Path $lic "aria2-$f.txt") -Force
     }
     Copy-Item (Join-Path $ytdlpDir 'VERSION') (Join-Path $lic 'yt-dlp-VERSION.txt') -Force
+    Copy-Item (Join-Path $ytdlpDir 'THIRD_PARTY_LICENSES.txt') (Join-Path $lic 'yt-dlp-THIRD_PARTY_LICENSES.txt') -Force
     Copy-Item (Join-Path $repoRoot 'LICENSE') (Join-Path $lic 'MineBrowser-LICENSE.txt') -Force
     Copy-Item (Join-Path $repoRoot 'THIRD_PARTY_NOTICES.md') $lic -Force
     Write-Host "[postprocess] Đã chép bản đóng gói $version + aria2c.exe + yt-dlp.exe vào $outFull"

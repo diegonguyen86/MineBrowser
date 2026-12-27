@@ -8,3 +8,5 @@ firefox-appdir = "browser"
 ["test_utils.js"]
 
 ["test_ytdlp.js"]
+
+["test_updater.js"]

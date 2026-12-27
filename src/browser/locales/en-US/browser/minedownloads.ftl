@@ -140,3 +140,36 @@ minemedia-panel-button =
     .tooltiptext = Download video & audio from this page
 minemedia-panel-title = Download video & audio
 minemedia-panel-empty = No video found on this page yet. Play the video, then open this again.
+
+## MineBrowser updates, read from the project's GitHub releases
+## $version: version number, e.g. 153.8.0.1
+
+mineupdate-version = { -brand-short-name } { $version }
+mineupdate-checking = Checking for updates…
+mineupdate-current = { -brand-short-name } is up to date.
+mineupdate-available = { -brand-short-name } { $version } is available.
+# $percent: how much of the update has been downloaded
+mineupdate-downloading = Downloading { -brand-short-name } { $version }… { $percent }%
+mineupdate-ready = { -brand-short-name } { $version } is ready. Your tabs will come back after the restart.
+mineupdate-error = The update could not be completed. Check your connection and try again.
+mineupdate-button-check =
+    .label = Check for updates
+mineupdate-button-update =
+    .label = Download update
+mineupdate-button-page =
+    .label = Open download page
+mineupdate-button-restart =
+    .label = Restart to update
+mineupdate-button-retry =
+    .label = Try again
+mineupdate-button-notes =
+    .label = What’s new
+mineupdate-busy-title = Downloads in progress
+mineupdate-busy-text = Some files are still downloading. Restarting will interrupt them. Restart now?
+mineupdate-prefs-header =
+    .label = { -brand-short-name } updates
+mineupdate-prefs-auto =
+    .label = Check for updates once a day
+    .description = Reads the project’s releases on GitHub. Nothing is installed without asking you.
+mineupdate-prefs-check =
+    .label = Check for updates now

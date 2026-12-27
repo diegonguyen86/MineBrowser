@@ -17,6 +17,10 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-014 — Cập nhật bằng GitHub Releases (T5.4, 2026-12-27)
+- Quyết định: MineUpdater.sys.mjs đọc releases/latest mỗi ngày, so tag với pref `minebrowser.version` (phiên bản Firefox + số lần phát hành), hỏi người dùng, tải bộ cài, kiểm SHA-256, chạy với `/UPDATE`. Bộ cài chờ trình duyệt đóng, cài rồi mở lại đúng hồ sơ cũ.
+- Phương án đã loại: MAR của Mozilla (cần máy chủ và khoá ký riêng). `--disable-updater` làm libxul dựng sẵn crash vì thiếu UpdateServiceStub, nên patch 0103 chỉ tắt ở tầng giao diện và bỏ lịch kiểm tra nền.
+
 ## D-012 — Tải video mọi trang bằng yt-dlp sidecar  (T4.2+, 2026-12-21)
 - Bối cảnh: người dùng muốn tải video như Cốc Cốc (YouTube, Facebook, TikTok…). Các trang này phát qua MSE (`blob:`), không có file để tải; spec cũ chờ T4.3–T4.4 (ffmpeg HLS/DASH).
 - Quyết định: đóng gói `yt-dlp.exe` (third_party/yt-dlp, kiểm SHA2-256SUMS) như aria2. Nút "Tải video" hiện trên mọi `<video>` không DRM; bấm vào thì parent chạy `yt-dlp -J` trên URL tài liệu (không lấy từ trang), hiện menu chất lượng; chọn xong thì yt-dlp tự tải (xử lý cả DASH/HLS, ghép bằng ffmpeg), MineDownloadService quản lý tiến trình/tạm dừng/huỷ như item thường (`engine: "ytdlp"`).

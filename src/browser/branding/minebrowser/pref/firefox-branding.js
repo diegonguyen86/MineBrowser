@@ -13,10 +13,10 @@ pref("app.update.interval", 86400); // 24 hours
 pref("app.update.promptWaitTime", 86400);
 // URL user can browse to manually if for some reason all update installation
 // attempts fail.
-pref("app.update.url.manual", "https://example.invalid/minebrowser/download");
+pref("app.update.url.manual", "https://github.com/diegonguyen86/MineBrowser/releases/latest");
 // A default value for the "More information about this update" link
 // supplied in the "An update is available" page of the update wizard.
-pref("app.update.url.details", "https://example.invalid/minebrowser/download");
+pref("app.update.url.details", "https://github.com/diegonguyen86/MineBrowser/releases/latest");
 
 // The number of days a binary is permitted to be old
 // without checking for an update.  This assumes that
@@ -84,3 +84,10 @@ pref("minebrowser.downloads.loglevel", "Warn");
 pref("minebrowser.mediaSniffer.enabled", true);
 pref("minebrowser.mediaSniffer.minVideoSizePx", 200);
 pref("minebrowser.torrent.enabled", false);
+
+// --- Phiên bản và cập nhật (MineUpdater.sys.mjs) ---
+// Phiên bản Firefox + số lần phát hành của MineBrowser. Tăng số này trước khi
+// chạy scripts\release.ps1; tag trên GitHub là "v" + số này.
+pref("minebrowser.version", "153.8.0.1");
+pref("minebrowser.update.auto", true);
+pref("minebrowser.update.url", "https://api.github.com/repos/diegonguyen86/MineBrowser/releases/latest");

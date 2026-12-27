@@ -33,5 +33,5 @@ Agent cập nhật file này sau mỗi task (xem `docs/07-quy-trinh-tu-chay.md`)
 | T5.1 | Bản release + postprocess | todo | | |
 | T5.2 | Installer + portable | partial | | scripts/installer.ps1 (NSIS, theo người dùng); chưa làm bản portable, chưa ký số |
 | T5.3 | 👤 Ký số | todo | | |
-| T5.4 | Cập nhật tự động | todo | | |
+| T5.4 | Cập nhật tự động | done | | MineUpdater.sys.mjs + scripts/release.ps1 (D-014) |
 | T5.5 | Third-party notices + công bố mã nguồn | todo | | ⏸ cuối giai đoạn 5 |

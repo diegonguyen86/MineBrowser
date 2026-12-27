@@ -22,6 +22,7 @@ Preferences.addAll([
   { id: P + "excludeExtensions", type: "string" },
   { id: P + "hideNativeButton", type: "bool" },
   { id: P + "showCompletedNotification", type: "bool" },
+  { id: "minebrowser.update.auto", type: "bool" },
 ]);
 
 const whenEnabled = {
@@ -78,6 +79,16 @@ Preferences.addSetting({
   ...whenEnabled,
 });
 
+Preferences.addSetting({
+  id: "mineUpdateAuto",
+  pref: "minebrowser.update.auto",
+});
+// The About window shows the version, the check and its progress.
+Preferences.addSetting({
+  id: "mineUpdateCheck",
+  onUserClick: () => window.browsingContext.topChromeWindow.openAboutDialog(),
+});
+
 const options = (prefix, values) =>
   values.map(value => ({
     value: String(value),
@@ -86,6 +97,18 @@ const options = (prefix, values) =>
   }));
 
 SettingGroupManager.registerGroups({
+  mineUpdates: {
+    l10nId: "mineupdate-prefs-header",
+    headingLevel: 2,
+    items: [
+      { id: "mineUpdateAuto", l10nId: "mineupdate-prefs-auto" },
+      {
+        id: "mineUpdateCheck",
+        l10nId: "mineupdate-prefs-check",
+        control: "moz-box-button",
+      },
+    ],
+  },
   mineDownloads: {
     l10nId: "minedownloads-prefs-header",
     headingLevel: 2,

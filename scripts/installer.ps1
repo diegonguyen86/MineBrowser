@@ -21,9 +21,12 @@ if (-not (Test-Path (Join-Path $source 'minebrowser.exe'))) {
 }
 if (-not (Test-Path $MakeNsis)) { throw "[installer] Không thấy $MakeNsis (scripts\mach.ps1 bootstrap sẽ cài NSIS)." }
 
-$version = ((Get-Content (Join-Path $source 'application.ini') | Where-Object { $_ -like 'Version=*' }) -replace '^Version=', '').Trim()
-$parts = @($version -split '\.' | ForEach-Object { [int]($_ -replace '\D.*$', '') })
-while ($parts.Count -lt 4) { $parts += 0 }
+$core = ((Get-Content (Join-Path $source 'application.ini') | Where-Object { $_ -like 'Version=*' }) -replace '^Version=', '').Trim()
+$prefs = Get-Content -Raw (Join-Path $repoRoot 'src\browser\branding\minebrowser\pref\firefox-branding.js')
+$version = [regex]::Match($prefs, 'pref\("minebrowser\.version", "(\d+(?:\.\d+){3})"\)').Groups[1].Value
+if (-not $version.StartsWith("$core.")) {
+    throw "[installer] minebrowser.version ($version) phải là phiên bản lõi ($core) thêm một số."
+}
 
 # Lệnh xoá từng tệp, thư mục con trước thư mục cha. Trong NSIS, $ phải viết là $$.
 $prefix = (Get-Item $source).FullName.Length
@@ -38,7 +41,7 @@ $out = Join-Path $dist "MineBrowser-Setup-$version.exe"
 $sizeKb = [int](($files | Measure-Object Length -Sum).Sum / 1KB)
 try {
     & $MakeNsis /V2 /WX /INPUTCHARSET UTF8 `
-        "/DVERSION=$version" "/DVERSION4=$($parts[0..3] -join '.')" "/DSIZE_KB=$sizeKb" `
+        "/DVERSION=$version" "/DVERSION4=$version" "/DSIZE_KB=$sizeKb" `
         "/DSOURCE=$source" "/DOUTFILE=$out" "/DFILELIST=$list" `
         "/DLICENSE=$(Join-Path $repoRoot 'LICENSE')" `
         "/DBRANDING=$(Join-Path $repoRoot 'src\browser\branding\minebrowser')" `

@@ -1,0 +1,86 @@
+diff --git a/browser/base/content/aboutDialog.js b/browser/base/content/aboutDialog.js
+index f6e1391baf..c12ed06eb0 100644
+--- a/browser/base/content/aboutDialog.js
++++ b/browser/base/content/aboutDialog.js
+@@ -153,3 +153,8 @@ function init() {
+ }
+ 
+ init();
++
++// MineBrowser: update status, read from GitHub releases.
++ChromeUtils.importESModule(
++  "moz-src:///browser/components/minedownloads/MineUpdater.sys.mjs"
++).MineUpdater.initAboutDialog(window);
+diff --git a/browser/components/preferences/main.inc.xhtml b/browser/components/preferences/main.inc.xhtml
+index deacb48136..23d240e898 100644
+--- a/browser/components/preferences/main.inc.xhtml
++++ b/browser/components/preferences/main.inc.xhtml
+@@ -191,6 +191,9 @@
+ <!-- Update -->
+ <html:setting-group groupid="updates" data-category="paneGeneral" hidden="true" data-srd-migrated="" />
+ 
++<!-- MineBrowser: updates from GitHub releases -->
++<html:setting-group groupid="mineUpdates" data-category="paneGeneral" data-srd-migrated="" hidden="true"/>
++
+ <!-- Performance -->
+ <html:setting-group groupid="performance" data-category="paneGeneral" hidden="true" data-srd-migrated="" />
+ 
+diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
+index 4f2e1913b6..f3e001b6f8 100644
+--- a/browser/components/preferences/main.js
++++ b/browser/components/preferences/main.js
+@@ -839,6 +839,7 @@ var gMainPane = {
+     initSettingGroup("profiles");
+     initSettingGroup("profilePane");
+     initSettingGroup("mineDownloads");
++    initSettingGroup("mineUpdates");
+ 
+     setEventListener("manageBrowserLanguagesButton", "command", function () {
+       gMainPane.showBrowserLanguagesSubDialog({ search: false });
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index 637616ff44..9566c945be 100644
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -225,7 +225,7 @@ const CONFIG_PANES = Object.freeze({
+   about: {
+     l10nId: "about-firefox-header",
+     iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
+-    groupIds: ["updates", "support"],
++    groupIds: ["mineUpdates", "support"],
+     module: "chrome://browser/content/preferences/config/about-firefox.mjs",
+     visible: () => srdSectionPrefs.all,
+   },
+diff --git a/browser/base/content/aboutDialog.xhtml b/browser/base/content/aboutDialog.xhtml
+index 3ffd464b96..acf8505e23 100644
+--- a/browser/base/content/aboutDialog.xhtml
++++ b/browser/base/content/aboutDialog.xhtml
+@@ -4,6 +4,7 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
++#undef MOZ_UPDATER
+ <?csp default-src chrome: resource:; object-src 'none'; ?>
+ 
+ <window xmlns:html="http://www.w3.org/1999/xhtml"
+diff --git a/toolkit/modules/AppConstants.sys.mjs b/toolkit/modules/AppConstants.sys.mjs
+index a26725ead2..4ef54e1dff 100644
+--- a/toolkit/modules/AppConstants.sys.mjs
++++ b/toolkit/modules/AppConstants.sys.mjs
+@@ -53,7 +53,9 @@ export var AppConstants = Object.freeze({
+   false,
+ #endif
+ 
+-  MOZ_UPDATER: @MOZ_UPDATER_BOOL@,
++  // MineBrowser: updates come from MineUpdater.sys.mjs. The build flag stays on
++  // because the prebuilt libxul lists the update service as a component.
++  MOZ_UPDATER: false,
+ 
+   MOZ_WEBRTC: @MOZ_WEBRTC_BOOL@,
+ 
+diff --git a/toolkit/mozapps/update/nsUpdateService.manifest b/toolkit/mozapps/update/nsUpdateService.manifest
+index 6db9b00eb3..9fe7766c25 100644
+--- a/toolkit/mozapps/update/nsUpdateService.manifest
++++ b/toolkit/mozapps/update/nsUpdateService.manifest
+@@ -1 +1 @@
+-category update-timer nsUpdateService @mozilla.org/updates/update-service;1,getService,background-update-timer,app.update.interval,21600,86400
++# MineBrowser: no background check against Mozilla's update server.

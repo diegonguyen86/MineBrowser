@@ -38,6 +38,9 @@ VIAddVersionKey FileVersion "${VERSION}"
 VIAddVersionKey ProductVersion "${VERSION}"
 
 Var AppId
+; 1 khi trình duyệt tự gọi bộ cài để cập nhật (/UPDATE): không hỏi gì, chờ trình
+; duyệt đóng, cài xong thì mở lại.
+Var Updating
 
 !define MUI_ICON "${BRANDING}\firefox.ico"
 !define MUI_UNICON "${BRANDING}\firefox.ico"
@@ -46,11 +49,16 @@ Var AppId
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\minebrowser.exe"
 
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_LICENSE "${LICENSE}"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_COMPONENTS
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_PAGE_CUSTOMFUNCTION_PRE SkipWhenUpdating
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -71,19 +79,37 @@ LangString SecApp ${LANG_ENGLISH} "MineBrowser (required)"
 LangString SecDesktop ${LANG_VIETNAMESE} "Biểu tượng trên màn hình"
 LangString SecDesktop ${LANG_ENGLISH} "Desktop shortcut"
 
-; Tệp exe đang chạy thì không mở để ghi được.
-!macro WaitClosed
-  ${DoWhile} ${FileExists} "$INSTDIR\minebrowser.exe"
+; Tệp đang chạy hoặc đang nạp thì không mở để ghi được. $1 = 1 nếu còn tệp bận.
+!macro CheckBusy FILE
+  ${If} ${FileExists} "$INSTDIR\${FILE}"
     ClearErrors
-    FileOpen $0 "$INSTDIR\minebrowser.exe" a
-    ${IfNot} ${Errors}
+    FileOpen $0 "$INSTDIR\${FILE}" a
+    ${If} ${Errors}
+      StrCpy $1 1
+    ${Else}
       FileClose $0
-      ClearErrors
-      FileOpen $0 "$INSTDIR\firefox.exe" a
-      ${IfNot} ${Errors}
-        FileClose $0
-        ${ExitDo}
-      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+!macroend
+
+!macro WaitClosed
+  StrCpy $2 0
+  ${Do}
+    StrCpy $1 0
+    !insertmacro CheckBusy "minebrowser.exe"
+    !insertmacro CheckBusy "firefox.exe"
+    !insertmacro CheckBusy "xul.dll"
+    !insertmacro CheckBusy "browser\aria2c.exe"
+    !insertmacro CheckBusy "browser\yt-dlp.exe"
+    ${If} $1 == 0
+      ${ExitDo}
+    ${EndIf}
+    ; Khi cập nhật, trình duyệt đang tự đóng: chờ tối đa 60 giây rồi mới hỏi.
+    ${If} $Updating == 1
+    ${AndIf} $2 < 120
+      IntOp $2 $2 + 1
+      Sleep 500
+      ${Continue}
     ${EndIf}
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$(Running)" /SD IDCANCEL IDRETRY +3
     SetErrorLevel 2
@@ -92,12 +118,31 @@ LangString SecDesktop ${LANG_ENGLISH} "Desktop shortcut"
   ${Loop}
 !macroend
 
+Function SkipWhenUpdating
+  ${If} $Updating == 1
+    Abort
+  ${EndIf}
+FunctionEnd
+
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
     MessageBox MB_OK|MB_ICONSTOP "$(BadOs)" /SD IDOK
     SetErrorLevel 3
     Quit
+  ${EndIf}
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} "$0" "/UPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $Updating 1
+    SetAutoClose true
+  ${EndIf}
+FunctionEnd
+
+Function .onInstSuccess
+  ${If} $Updating == 1
+    Exec '"$INSTDIR\minebrowser.exe"'
   ${EndIf}
 FunctionEnd
 
@@ -161,6 +206,11 @@ Section "$(SecApp)" S_APP
 SectionEnd
 
 Section "$(SecDesktop)" S_DESKTOP
+  ; Người dùng đã bỏ biểu tượng thì cập nhật không tạo lại.
+  ${If} $Updating == 1
+  ${AndIfNot} ${FileExists} "$DESKTOP\${NAME}.lnk"
+    Return
+  ${EndIf}
   CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\minebrowser.exe"
   ${If} $AppId != "error"
     ApplicationID::Set "$DESKTOP\${NAME}.lnk" "$AppId"

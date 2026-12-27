@@ -11,6 +11,8 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T2.6] Proxy: hỏi Necko proxy cho từng URL (thủ công, PAC, tự dò, hệ thống đều được). Proxy SOCKS/HTTPS → để Firefox tải. Proxy HTTP cần đăng nhập: aria2 không có mật khẩu nên lượt tải sẽ lỗi. — thấp.
 
 ## Lỗi phát sinh
+- [T5.4] Bản cập nhật chỉ được bảo vệ bằng HTTPS và SHA-256 do GitHub công bố. Ai chiếm được tài khoản GitHub thì phát được bản giả; ký số (T5.3) mới chặn được. — trung bình.
+- [T5.4] Tệp updater.exe và maintenanceservice của Mozilla vẫn nằm trong bản đóng gói nhưng không được dùng. — thấp.
 - [T2.7] Mochitest browser_minedownloads_aria2.js thỉnh thoảng (1/3 lần) báo "vsync remained enabled" ở cuối test; 20/20 kiểm tra chức năng vẫn qua. Không thấy CSS animation nào (document.getAnimations() rỗng), chạy riêng từng test thì sạch. — thấp — nghi do máy tải nặng; theo dõi tiếp.
 - [T5.1] browser/installer/package-manifest.in không có aria2c.exe nên `mach package` bỏ nó; scripts/postprocess.ps1 chép lại. Installer (T5.2, scripts/installer.ps1) lấy từ dist\MineBrowser. — thấp.
 - [T5.2] Hồ sơ Firefox gắn với thư mục cài: bản cài mới dùng hồ sơ mới, không tự lấy dấu trang của bản chạy từ dist. Chọn lại hồ sơ cũ trong about:profiles. — trung bình.
@@ -28,6 +30,6 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T4.2] Thử thật 2026-12-27 trên bản đóng gói: YouTube (cả video nhúng), TikTok, Facebook, HLS, mp4 đều tải được. Vimeo 76979871 báo DRM; Dailymotion chưa thử được vì trang đòi đăng nhập. — trung bình.
 - [T4.2] Dung lượng MP3 trong menu là của âm thanh gốc, tệp MP3 thật lớn hơn (13 MB so với 26 MB). — thấp.
 - [T4.2] Một số mức chất lượng YouTube chỉ có VP9 trong MP4; máy phát cũ có thể không mở được. — thấp.
-- [T4.3] yt-dlp cần ffmpeg (ghép hình + tiếng, MP3) và JS runtime deno/node (YouTube); hiện dùng bản trên PATH của máy dev. Bản phát hành cho người khác phải đóng gói kèm, và thêm THIRD_PARTY_LICENSES của yt-dlp. — cao trước khi phát hành.
+- [T4.3] yt-dlp cần ffmpeg (ghép hình + tiếng, MP3) và JS runtime deno/node (YouTube); hiện dùng bản trên PATH của máy dev. Bản phát hành công khai chưa kèm hai thứ này, chỉ ghi rõ trong ghi chú phát hành. — cao.
 - [T4.2] YouTube đổi cơ chế thường xuyên: cần cơ chế cập nhật yt-dlp (chưa làm; tạm thời thay file trong third_party + SHA2-256SUMS). Tải video từ YouTube trái điều khoản dịch vụ của YouTube. — trung bình.
 - [T4.2] Mochitest không chạy được yt-dlp với httpd.js qua proxy test (kết nối bị reset) → test menu dùng stub, test tải thật dùng trang `file://`. — thấp.

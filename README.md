@@ -6,6 +6,9 @@ Trình duyệt cho Windows dùng lõi Firefox (Gecko), có sẵn trình tải xu
 
 > Dự án cá nhân, đang phát triển. Không liên kết với Mozilla. "Firefox" là thương hiệu của Mozilla Foundation.
 
+## Cài đặt
+Tải `MineBrowser-Setup-….exe` ở [bản phát hành mới nhất](https://github.com/diegonguyen86/MineBrowser/releases/latest) rồi chạy. Cần Windows 10 hoặc 11 bản 64-bit, không cần quyền quản trị. Trình duyệt tự báo khi có bản mới.
+
 ## Tính năng
 - **Tải video và audio:** rê chuột lên video để hiện nút Download và chọn chất lượng, hoặc mở bảng "Tải video & audio" trên thanh công cụ. Có xuất MP3. Dùng [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Bắt luồng HLS/DASH** mà trang đang phát, khi yt-dlp không biết trang đó.
@@ -16,7 +19,7 @@ Trình duyệt cho Windows dùng lõi Firefox (Gecko), có sẵn trình tải xu
 - Không tải nội dung có DRM (Netflix, một số video Vimeo...).
 - Cần `ffmpeg` trên PATH để ghép hình với tiếng và xuất MP3, và `deno` hoặc `node` để tải từ YouTube.
 - Exe chưa ký số nên Windows SmartScreen có thể cảnh báo.
-- Chưa có tự động cập nhật. Giao diện bản đóng gói hiện là tiếng Anh.
+- Giao diện bản đóng gói hiện là tiếng Anh.
 - Danh sách đầy đủ: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ## Build trên Windows
@@ -42,6 +45,12 @@ scripts\postprocess.ps1           # tạo dist\MineBrowser\minebrowser.exe
 scripts\installer.ps1             # tạo bộ cài dist\MineBrowser-Setup-<phiên bản>.exe
 ```
 
+Phát hành bản mới: tăng `minebrowser.version` trong `src/browser/branding/minebrowser/pref/firefox-branding.js`, build lại như trên, commit, push, rồi chạy:
+
+```powershell
+scripts\release.ps1 -Notes docs\releases\<phiên bản>.md
+```
+
 Chạy test:
 
 ```powershell
@@ -63,7 +72,8 @@ scripts\mach.ps1 xpcshell-test browser/components/minedownloads/test/unit
 
 ## Bảo mật
 - aria2 chỉ nghe trên `127.0.0.1`, cổng và khóa ngẫu nhiên mỗi lần chạy. Cookie không được lưu cùng danh sách tải.
-- MineBrowser không tự cập nhật: khi Firefox ESR có bản vá, cần đổi `upstream.json` và build lại.
+- Mỗi ngày trình duyệt đọc GitHub Releases của dự án một lần (tắt được trong Settings). Bộ cài tải về phải khớp SHA-256 mà GitHub công bố, và chỉ chạy khi bạn đồng ý. Bộ cài chưa ký số, nên độ an toàn của bản cập nhật dựa vào tài khoản GitHub của dự án.
+- Khi Firefox ESR có bản vá, cần đổi `upstream.json`, build lại và phát hành.
 - Phát hiện lỗ hổng: đừng mở issue công khai, hãy [báo riêng tại đây](https://github.com/diegonguyen86/MineBrowser/security/advisories/new).
 
 ## Sử dụng có trách nhiệm

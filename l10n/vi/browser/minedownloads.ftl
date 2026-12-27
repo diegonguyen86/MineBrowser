@@ -132,3 +132,34 @@ minemedia-panel-button =
     .tooltiptext = Tải video & audio trên trang này
 minemedia-panel-title = Tải video & audio
 minemedia-panel-empty = Chưa thấy video trên trang này. Hãy phát video rồi mở lại.
+
+## Cập nhật MineBrowser, đọc từ GitHub Releases của dự án
+
+mineupdate-version = { -brand-short-name } { $version }
+mineupdate-checking = Đang kiểm tra bản cập nhật…
+mineupdate-current = { -brand-short-name } đang ở bản mới nhất.
+mineupdate-available = Đã có { -brand-short-name } { $version }.
+mineupdate-downloading = Đang tải { -brand-short-name } { $version }… { $percent }%
+mineupdate-ready = { -brand-short-name } { $version } đã sẵn sàng. Các thẻ sẽ mở lại sau khi khởi động lại.
+mineupdate-error = Không cập nhật được. Kiểm tra kết nối rồi thử lại.
+mineupdate-button-check =
+    .label = Kiểm tra cập nhật
+mineupdate-button-update =
+    .label = Tải bản cập nhật
+mineupdate-button-page =
+    .label = Mở trang tải về
+mineupdate-button-restart =
+    .label = Khởi động lại để cập nhật
+mineupdate-button-retry =
+    .label = Thử lại
+mineupdate-button-notes =
+    .label = Có gì mới
+mineupdate-busy-title = Đang có lượt tải
+mineupdate-busy-text = Một số tệp đang tải dở. Khởi động lại sẽ làm gián đoạn. Khởi động lại ngay?
+mineupdate-prefs-header =
+    .label = Cập nhật { -brand-short-name }
+mineupdate-prefs-auto =
+    .label = Kiểm tra bản cập nhật mỗi ngày
+    .description = Đọc trang phát hành của dự án trên GitHub. Không tự cài khi chưa hỏi bạn.
+mineupdate-prefs-check =
+    .label = Kiểm tra cập nhật ngay
