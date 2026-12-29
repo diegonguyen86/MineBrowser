@@ -11,6 +11,8 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T2.6] Proxy: hỏi Necko proxy cho từng URL (thủ công, PAC, tự dò, hệ thống đều được). Proxy SOCKS/HTTPS → để Firefox tải. Proxy HTTP cần đăng nhập: aria2 không có mật khẩu nên lượt tải sẽ lỗi. — thấp.
 
 ## Lỗi phát sinh
+- [D-016] Lúc vừa mở, MineBrowser vẫn tốn RAM hơn Cốc Cốc khoảng 140 MB; phần lớn là tiến trình đồ hoạ (khoảng 230 MB; card tích hợp lấy bộ nhớ từ RAM). — trung bình.
+- [test] Mochitest cần cửa sổ được chọn và không bị che: nút tải video không nhận cú bấm khi cửa sổ bị che. Chạy có cửa sổ với `--setpref=widget.windows.window_occlusion_tracking.enabled=false`. `--headless` dùng được cho mọi tệp trừ browser_minedownloads_aria2.js (bài tải bằng form bị treo). AdGuard có thể chèn mã vào trang test làm trình duyệt tự dừng. — thấp.
 - [T5.4] Bản cập nhật chỉ được bảo vệ bằng HTTPS và SHA-256 do GitHub công bố. Ai chiếm được tài khoản GitHub thì phát được bản giả; ký số (T5.3) mới chặn được. — trung bình.
 - [T5.4] Tệp updater.exe và maintenanceservice của Mozilla vẫn nằm trong bản đóng gói nhưng không được dùng. — thấp.
 - [T2.7] Mochitest browser_minedownloads_aria2.js thỉnh thoảng (1/3 lần) báo "vsync remained enabled" ở cuối test; 20/20 kiểm tra chức năng vẫn qua. Không thấy CSS animation nào (document.getAnimations() rỗng), chạy riêng từng test thì sạch. — thấp — nghi do máy tải nặng; theo dõi tiếp.

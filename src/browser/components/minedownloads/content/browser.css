@@ -20,14 +20,14 @@
   --minedownloads-accent: transparent;
 }
 #minedownloads-button[minedownloads-state="active"] {
-  --minedownloads-accent: #0ea5a4;
+  --minedownloads-accent: var(--mine-accent);
 }
 #minedownloads-button[minedownloads-state="active"] > .toolbarbutton-icon,
 #minedownloads-button[minedownloads-state="done"] > .toolbarbutton-icon {
-  fill: #0ea5a4;
+  fill: var(--mine-accent);
 }
 #minedownloads-button[minedownloads-state="error"] > .toolbarbutton-icon {
-  fill: #dc2626;
+  fill: var(--mine-error);
 }
 
 :root[minedownloads-hide-native] #downloads-button {
@@ -58,8 +58,12 @@
   grid-template-columns: 1fr auto;
   grid-template-areas: "name actions" "progress actions" "status actions";
   gap: 2px 8px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--panel-separator-color);
+  margin: 2px 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+.minedownloads-row:hover {
+  background: var(--mine-hover);
 }
 .minedownloads-name {
   grid-area: name;
@@ -70,8 +74,17 @@
 }
 .minedownloads-row > progress {
   grid-area: progress;
+  appearance: none;
   width: 100%;
-  height: 4px;
+  height: 6px;
+  margin-block: 4px;
+  border: none;
+  border-radius: 3px;
+  background: var(--mine-soft);
+}
+.minedownloads-row > progress::-moz-progress-bar {
+  border-radius: 3px;
+  background: var(--mine-accent);
 }
 .minedownloads-status {
   grid-area: status;
@@ -79,7 +92,7 @@
   color: var(--text-color-deemphasized);
 }
 .minedownloads-row[data-status="error"] .minedownloads-status {
-  color: #dc2626;
+  color: var(--mine-error);
 }
 .minedownloads-actions {
   grid-area: actions;
@@ -91,17 +104,18 @@
 .minedownloads-actions > button,
 .minedownloads-footer > button {
   appearance: none;
-  border: 1px solid var(--panel-separator-color);
-  border-radius: 4px;
-  background: var(--button-background-color, transparent);
-  color: inherit;
-  padding: 3px 10px;
+  border: none;
+  border-radius: 999px;
+  background: var(--mine-soft);
+  color: var(--mine-ink);
+  padding: 5px 14px;
   font: inherit;
   cursor: pointer;
 }
 .minedownloads-actions > button:hover,
 .minedownloads-footer > button:hover {
-  background: var(--button-background-color-hover, rgba(128, 128, 128, 0.2));
+  background: var(--mine-accent);
+  color: var(--mine-on-accent);
 }
 .minedownloads-footer {
   display: flex;
@@ -115,7 +129,7 @@
   list-style-image: url("chrome://browser/content/minedownloads/video.svg");
 }
 #minemedia-button[minemedia-found] > .toolbarbutton-icon {
-  fill: #8e7fd0;
+  fill: var(--mine-accent);
 }
 .minemedia-page {
   margin: 0 16px 8px;

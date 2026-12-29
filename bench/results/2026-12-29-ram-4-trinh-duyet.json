@@ -1,0 +1,169 @@
+{
+  "firefox-goc": [
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 497,
+        "commit": 670
+      },
+      "sites": {
+        "processes": 27,
+        "ram": 1485,
+        "commit": 1856
+      }
+    },
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 494,
+        "commit": 707
+      },
+      "sites": {
+        "processes": 27,
+        "ram": 1414,
+        "commit": 1813
+      }
+    },
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 470,
+        "commit": 686
+      },
+      "sites": {
+        "processes": 27,
+        "ram": 1430,
+        "commit": 1837
+      }
+    }
+  ],
+  "minebrowser-moi": [
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 435,
+        "commit": 586
+      },
+      "sites": {
+        "processes": 24,
+        "ram": 1395,
+        "commit": 1727
+      },
+      "asleep": {
+        "processes": 14,
+        "ram": 764,
+        "commit": 947
+      }
+    },
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 400,
+        "commit": 577
+      },
+      "sites": {
+        "processes": 24,
+        "ram": 1359,
+        "commit": 1733
+      },
+      "asleep": {
+        "processes": 14,
+        "ram": 734,
+        "commit": 952
+      }
+    },
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 405,
+        "commit": 593
+      },
+      "sites": {
+        "processes": 24,
+        "ram": 1367,
+        "commit": 1755
+      },
+      "asleep": {
+        "processes": 14,
+        "ram": 690,
+        "commit": 918
+      }
+    }
+  ],
+  "chromium-chrome": [
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 235,
+        "commit": 361
+      },
+      "sites": {
+        "processes": 18,
+        "ram": 1113,
+        "commit": 1318
+      }
+    },
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 224,
+        "commit": 354
+      },
+      "sites": {
+        "processes": 18,
+        "ram": 1049,
+        "commit": 1267
+      }
+    },
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 225,
+        "commit": 355
+      },
+      "sites": {
+        "processes": 18,
+        "ram": 1096,
+        "commit": 1318
+      }
+    }
+  ],
+  "chromium-coccoc": [
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 249,
+        "commit": 383
+      },
+      "sites": {
+        "processes": 19,
+        "ram": 1405,
+        "commit": 1654
+      }
+    },
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 245,
+        "commit": 374
+      },
+      "sites": {
+        "processes": 19,
+        "ram": 1370,
+        "commit": 1641
+      }
+    },
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 241,
+        "commit": 372
+      },
+      "sites": {
+        "processes": 19,
+        "ram": 1372,
+        "commit": 1639
+      }
+    }
+  ]
+}

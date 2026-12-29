@@ -11,10 +11,14 @@ Tải `MineBrowser-Setup-….exe` ở [bản phát hành mới nhất](https://g
 
 <p align="center"><img src="docs/images/setup.png" width="560" alt="Cửa sổ cài đặt MineBrowser"></p>
 
+<p align="center"><img src="docs/images/newtab.png" width="820" alt="Trang thẻ mới ở chế độ sáng và tối"></p>
+
 ## Tính năng
 - **Tải video và audio:** rê chuột lên video để hiện nút Download và chọn chất lượng, hoặc mở bảng "Tải video & audio" trên thanh công cụ. Có xuất MP3. Dùng [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 - **Bắt luồng HLS/DASH** mà trang đang phát, khi yt-dlp không biết trang đó.
 - **Tải tệp đa luồng** bằng [aria2](https://github.com/aria2/aria2): tạm dừng, tải tiếp, kể cả sau khi mở lại trình duyệt.
+- **Nhẹ RAM:** thẻ không xem trong 15 phút tự ngủ và tải lại khi mở. Thẻ đã ghim, đang phát tiếng hoặc có chữ đang gõ thì luôn thức. Đổi thời gian hoặc bật **Super saver** ở Settings → Tabs and browsing → Memory.
+- Trang thẻ mới riêng, không quảng cáo, không tin tức.
 - Tắt sẵn telemetry và một số tính năng thừa. Vẫn cài được tiện ích của Firefox.
 
 ## Giới hạn
@@ -39,7 +43,7 @@ Tải ba tệp exe sau, không có trong repo. Script sẽ kiểm SHA256 trướ
 
 ```powershell
 scripts\fetch.ps1                 # lấy mã nguồn Firefox theo upstream.json
-scripts\mach.ps1 bootstrap        # lần đầu: chọn "Firefox for Desktop Artifact Mode"
+scripts\mach.ps1 bootstrap --no-system-changes   # lần đầu: chọn "Firefox for Desktop Artifact Mode"
 scripts\apply.ps1                 # chép src/ và áp patches/
 scripts\mach.ps1 build
 scripts\mach.ps1 package

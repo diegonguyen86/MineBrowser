@@ -29,9 +29,10 @@ Ba nguyên tắc: duyệt web phải tự nhiên; media phải hiện rõ chất
 
 ## 3. Ngôn ngữ hình ảnh
 
-- Dark: `#0f1115`; light: `#f7f8fa`; accent: `#45c7f0`.
-- Thành công: `#55d187`; cảnh báo: `#f0bf55`; lỗi: `#ef6b73`.
-- Bo góc 8px cho panel, 6px cho control; dùng system UI, không đóng gói font ngoài.
+- Màu Bé Thuyền (design/brand/README.md), khai báo một chỗ ở `content/theme.css`: nhấn `#6a52b8` (sáng) / `#b9a2f5` (tối), chữ `#3e3560` / `#f3eeff`, lỗi `#b3304f` / `#ff9db0`.
+- Khung cửa sổ dùng kiểu bo tròn sẵn có của Gecko (`browser.nova.enabled`), `shell.css` chỉ đổi màu. Người dùng cài theme thì theme đó thắng.
+- Trang thẻ mới (`content/newtab.*`): Bé Thuyền trên biển, ban ngày ở chế độ sáng, ban đêm ở chế độ tối. Hiệu ứng chạy một lần rồi dừng để thẻ mở sẵn không tốn CPU.
+- Panel bo 16px, nút dạng viên; dùng system UI, không đóng gói font ngoài.
 - Mọi control có focus ring; icon phát hành dùng SVG nội bộ hoặc icon Firefox đã kiểm tra license.
 - Chuỗi nằm trong Fluent en-US và vi; dữ liệu web chỉ gán bằng `textContent`.
 

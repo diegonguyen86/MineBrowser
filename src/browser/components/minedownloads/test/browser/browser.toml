@@ -15,4 +15,8 @@ support-files = ["file_media_candidate.html"]
 
 ["browser_mine_media_button.js"]
 
+["browser_mine_memory.js"]
+
+["browser_mine_newtab.js"]
+
 ["browser_mine_updater.js"]

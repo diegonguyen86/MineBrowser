@@ -10,3 +10,5 @@ category browser-window-delayed-startup moz-src:///browser/components/minedownlo
 category browser-quit-application-granted moz-src:///browser/components/minedownloads/MineMediaPanel.sys.mjs MineMediaPanel.browserQuitApplicationGranted
 category browser-first-window-ready moz-src:///browser/components/minedownloads/MineUpdater.sys.mjs MineUpdater.browserFirstWindowReady
 category browser-quit-application-granted moz-src:///browser/components/minedownloads/MineUpdater.sys.mjs MineUpdater.browserQuitApplicationGranted
+category browser-first-window-ready moz-src:///browser/components/minedownloads/MineMemory.sys.mjs MineMemory.browserFirstWindowReady
+category browser-quit-application-granted moz-src:///browser/components/minedownloads/MineMemory.sys.mjs MineMemory.browserQuitApplicationGranted

@@ -10,3 +10,7 @@ browser.jar:
     content/browser/minedownloads/manager.js    (content/manager.js)
     content/browser/minedownloads/manager.css   (content/manager.css)
     content/browser/minedownloads/preferences.mjs (content/preferences.mjs)
+    content/browser/minedownloads/theme.css     (content/theme.css)
+    content/browser/minedownloads/newtab.html   (content/newtab.html)
+    content/browser/minedownloads/newtab.css    (content/newtab.css)
+    content/browser/minedownloads/newtab.mjs    (content/newtab.mjs)

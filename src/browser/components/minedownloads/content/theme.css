@@ -1,0 +1,36 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* MineBrowser colours (design/brand/README.md), shared by the browser window,
+ * the settings, the download manager and the new tab page. */
+/* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+
+:root {
+  --mine-ink: light-dark(#3e3560, #f3eeff);
+  --mine-muted: light-dark(#6b6190, #b3a8d6);
+  --mine-page: light-dark(#fff9f3, #1d1833);
+  --mine-surface: light-dark(#fffefb, #2a2345);
+  --mine-hover: light-dark(#f1eafd, #3a3160);
+  --mine-line: light-dark(#e4daf7, #40366a);
+  --mine-accent: light-dark(#6a52b8, #b9a2f5);
+  --mine-accent-hover: light-dark(#57429f, #cdbcf9);
+  --mine-on-accent: light-dark(#ffffff, #1d1735);
+  --mine-soft: light-dark(#e4d9fb, #4a3f78);
+  --mine-error: light-dark(#b3304f, #ff9db0);
+}
+
+@media not (forced-colors) {
+  :root:not([lwtheme]) {
+    --color-accent-primary: var(--mine-accent);
+    --color-accent-primary-hover: var(--mine-accent-hover);
+    --color-accent-primary-active: light-dark(#46348a, #dccffb);
+    --color-accent-primary-selected: var(--mine-accent);
+    --focus-outline-color: var(--mine-accent);
+    --background-color-canvas: var(--mine-page);
+    --background-color-box: var(--mine-surface);
+    --button-text-color-primary: var(--mine-on-accent);
+    --button-text-color-primary-hover: var(--mine-on-accent);
+    --button-text-color-primary-active: var(--mine-on-accent);
+  }
+}

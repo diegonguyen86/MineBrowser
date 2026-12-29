@@ -1,0 +1,122 @@
+diff --git a/browser/components/newtab/AboutNewTabRedirector.sys.mjs b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+index 33ebe5111a..1bd6c903fd 100644
+--- a/browser/components/newtab/AboutNewTabRedirector.sys.mjs
++++ b/browser/components/newtab/AboutNewTabRedirector.sys.mjs
+@@ -449,18 +449,20 @@ class BaseAboutNewTabRedirector {
+     );
+   }
+ 
++  // MineBrowser's page runs in the parent process like about:preferences, so
++  // no content process is kept alive for it.
+   getURIFlags() {
+     return (
+-      Ci.nsIAboutModule.ALLOW_SCRIPT |
+-      Ci.nsIAboutModule.ENABLE_INDEXED_DB |
+-      Ci.nsIAboutModule.URI_MUST_LOAD_IN_CHILD |
+-      Ci.nsIAboutModule.URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS |
+-      Ci.nsIAboutModule.URI_SAFE_FOR_UNTRUSTED_CONTENT
++      Ci.nsIAboutModule.ALLOW_SCRIPT | Ci.nsIAboutModule.IS_SECURE_CHROME_UI
+     );
+   }
+ 
+-  getChromeURI() {
+-    return Services.io.newURI("chrome://browser/content/blanktab.html");
++  getChromeURI(uri) {
++    return Services.io.newURI(
++      uri.spec.startsWith("about:newtab") && !lazy.BUILTIN_NEWTAB_ENABLED
++        ? "chrome://browser/content/blanktab.html"
++        : "chrome://browser/content/minedownloads/newtab.html"
++    );
+   }
+ 
+   QueryInterface = ChromeUtils.generateQI(["nsIAboutModule"]);
+@@ -472,8 +474,6 @@ class BaseAboutNewTabRedirector {
+  * before the AboutNewTabRedirectorChild has a chance to handle the request).
+  */
+ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+-  #addonInitialized = false;
+-  #suspendedChannels = [];
+   #addonInitializedPromise = null;
+   #addonInitializedResolver = null;
+ 
+@@ -513,17 +513,9 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+   }
+ 
+   /**
+-   * Waits for the AddonManager to be fully initialized, and for the built-in
+-   * addon to be ready. Once that's done, it tterates any suspended channels and
+-   * resumes them, now that the built-in addon has been set up.
++   * Called once the built-in newtab addon is ready.
+    */
+   notifyBuiltInAddonInitialized() {
+-    this.#addonInitialized = true;
+-
+-    for (let suspendedChannel of this.#suspendedChannels) {
+-      suspendedChannel.resume();
+-    }
+-    this.#suspendedChannels = [];
+     this.#addonInitializedResolver();
+   }
+ 
+@@ -538,45 +530,13 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
+   }
+ 
+   newChannel(uri, loadInfo) {
+-    let chromeURI = this.getChromeURI(uri);
+-
+-    if (
+-      uri.spec.startsWith("about:home") ||
+-      (uri.spec.startsWith("about:newtab") && lazy.BUILTIN_NEWTAB_ENABLED)
+-    ) {
+-      chromeURI = Services.io.newURI(this.defaultURL);
+-    }
+-
+     let resultChannel = Services.io.newChannelFromURIWithLoadInfo(
+-      chromeURI,
++      this.getChromeURI(uri),
+       loadInfo
+     );
+     resultChannel.originalURI = uri;
+-
+-    if (!this.#addonInitialized) {
+-      return this.#getSuspendedChannel(resultChannel);
+-    }
+-
+     return resultChannel;
+   }
+-
+-  /**
+-   * Wraps an nsIChannel with an nsISuspendableChannelWrapper, suspends that
+-   * wrapper, and then stores the wrapper in #suspendedChannels so that it can
+-   * be resumed with a call to #notifyBuildInAddonInitialized.
+-   *
+-   * @param {nsIChannel} innerChannel
+-   *   The channel to wrap and suspend.
+-   * @returns {nsISuspendableChannelWrapper}
+-   */
+-  #getSuspendedChannel(innerChannel) {
+-    let suspendedChannel =
+-      Services.io.newSuspendableChannelWrapper(innerChannel);
+-    suspendedChannel.suspend();
+-
+-    this.#suspendedChannels.push(suspendedChannel);
+-    return suspendedChannel;
+-  }
+ }
+ 
+ /**
+diff --git a/browser/modules/AboutNewTab.sys.mjs b/browser/modules/AboutNewTab.sys.mjs
+index 4d6b04e72b..6fbe75acf4 100644
+--- a/browser/modules/AboutNewTab.sys.mjs
++++ b/browser/modules/AboutNewTab.sys.mjs
+@@ -183,7 +183,9 @@ export const AboutNewTab = {
+    * onBrowserReady - Continues the initialization of Activity Stream after browser is ready.
+    */
+   async onBrowserReady() {
+-    if (this.activityStream && this.activityStream.initialized) {
++    // MineBrowser has its own new tab page (minedownloads/content/newtab.html),
++    // so Activity Stream never starts and its memory is saved.
++    if (!this.activityStream || this.activityStream.initialized) {
+       return;
+     }
+ 

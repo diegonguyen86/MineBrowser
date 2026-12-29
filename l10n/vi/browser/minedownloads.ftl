@@ -163,3 +163,32 @@ mineupdate-prefs-auto =
     .description = Đọc trang phát hành của dự án trên GitHub. Không tự cài khi chưa hỏi bạn.
 mineupdate-prefs-check =
     .label = Kiểm tra cập nhật ngay
+
+## New tab page
+
+minenewtab-title = Thẻ mới
+minenewtab-greeting-morning = Chào buổi sáng, hôm nay mình ra khơi đâu nào?
+minenewtab-greeting-afternoon = Chào buổi chiều, mình đi đâu tiếp nhé?
+minenewtab-greeting-evening = Buổi tối êm đềm, dạo một vòng nữa nhé?
+minenewtab-search = Tìm kiếm hoặc nhập địa chỉ
+minenewtab-downloads = Tải xuống
+minenewtab-history = Lịch sử
+minenewtab-settings = Cài đặt
+# $count: number of tabs that are not using memory
+minenewtab-asleep = { $count } thẻ đang ngủ để nhẹ máy
+
+## Memory settings
+
+minememory-prefs-header =
+    .label = Bộ nhớ
+minememory-prefs-sleep =
+    .label = Cho thẻ không dùng đi ngủ
+    .description = Thẻ ngủ gần như không tốn RAM và tải lại khi bạn mở. Thẻ đã ghim, thẻ đang phát âm thanh và thẻ có chữ bạn đang gõ luôn thức.
+minememory-prefs-sleep-never =
+    .label = Không bao giờ
+# $value: minutes without opening the tab
+minememory-prefs-sleep-option =
+    .label = Sau { $value } phút
+minememory-prefs-saver =
+    .label = Siêu tiết kiệm
+    .description = Thẻ ngủ sau 2 phút, các thẻ cùng một trang dùng chung tiến trình. Hợp với máy ít RAM; quay lại thẻ cũ sẽ chờ lâu hơn một chút.

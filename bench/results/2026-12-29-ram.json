@@ -1,0 +1,131 @@
+{
+  "cu-153.8.0.1": [
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 479,
+        "commit": 664
+      },
+      "sites": {
+        "processes": 27,
+        "ram": 1429,
+        "commit": 1802
+      }
+    },
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 476,
+        "commit": 686
+      },
+      "sites": {
+        "processes": 27,
+        "ram": 1410,
+        "commit": 1799
+      }
+    },
+    {
+      "idle": {
+        "processes": 13,
+        "ram": 463,
+        "commit": 682
+      },
+      "sites": {
+        "processes": 27,
+        "ram": 1431,
+        "commit": 1826
+      }
+    }
+  ],
+  "minebrowser-moi": [
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 438,
+        "commit": 586
+      },
+      "sites": {
+        "processes": 24,
+        "ram": 1399,
+        "commit": 1734
+      },
+      "asleep": {
+        "processes": 14,
+        "ram": 738,
+        "commit": 922
+      }
+    },
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 399,
+        "commit": 571
+      },
+      "sites": {
+        "processes": 24,
+        "ram": 1340,
+        "commit": 1680
+      },
+      "asleep": {
+        "processes": 14,
+        "ram": 722,
+        "commit": 923
+      }
+    },
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 392,
+        "commit": 580
+      },
+      "sites": {
+        "processes": 23,
+        "ram": 1301,
+        "commit": 1663
+      },
+      "asleep": {
+        "processes": 14,
+        "ram": 717,
+        "commit": 939
+      }
+    }
+  ],
+  "chromium-coccoc": [
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 256,
+        "commit": 375
+      },
+      "sites": {
+        "processes": 19,
+        "ram": 1267,
+        "commit": 1596
+      }
+    },
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 261,
+        "commit": 388
+      },
+      "sites": {
+        "processes": 19,
+        "ram": 1562,
+        "commit": 1858
+      }
+    },
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 242,
+        "commit": 374
+      },
+      "sites": {
+        "processes": 19,
+        "ram": 1461,
+        "commit": 1769
+      }
+    }
+  ]
+}

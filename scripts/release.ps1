@@ -8,7 +8,7 @@
   Với -Prerelease, trình duyệt chưa thấy bản này cho tới khi chạy:
     gh release edit v<phiên bản> --prerelease=false --latest
 .EXAMPLE
-  scripts\release.ps1 -Notes docs\releases\153.8.0.1.md
+  scripts\release.ps1 -Notes docs\releases\153.8.0.2.md
 #>
 [CmdletBinding()]
 param(

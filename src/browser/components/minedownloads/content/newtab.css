@@ -1,0 +1,332 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Colours: design/brand/README.md. Day in light mode, night in dark mode.
+ * Every animation runs once and stops, so an open new tab costs no CPU. */
+
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#3e3560, #f3eeff);
+  --glass: light-dark(rgba(255, 253, 248, 0.72), rgba(46, 39, 73, 0.72));
+  --glass-hover: light-dark(#fffdf8, #43396b);
+  --glass-line: light-dark(rgba(255, 255, 255, 0.9), rgba(185, 162, 245, 0.25));
+  --paper: light-dark(#fffdf8, #f3eeff);
+  --paper-shade: light-dark(#ede6fb, #d9cff5);
+  --shadow: light-dark(rgba(62, 53, 96, 0.16), rgba(10, 7, 24, 0.45));
+  --focus: light-dark(#57429f, #d9cff5);
+  font: message-box;
+  font-size: 15px;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(
+    light-dark(#b7a2ec, #1d1735),
+    light-dark(#cdbcf4, #3a2f63) 38%,
+    light-dark(#f2d9ec, #5b4a86) 62%,
+    light-dark(#ffe6d6, #7d6399) 78%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---- sky ---- */
+#sky > *,
+#sea > * {
+  position: absolute;
+}
+.sun {
+  left: 50%;
+  bottom: 12vh;
+  width: 46vh;
+  height: 46vh;
+  margin-left: -23vh;
+  border-radius: 50%;
+  background: light-dark(rgba(255, 241, 214, 0.6), rgba(255, 241, 214, 0.16));
+  box-shadow: 0 0 0 5vh light-dark(rgba(255, 243, 220, 0.25), rgba(255, 243, 220, 0.06));
+}
+.cloud {
+  fill: light-dark(rgba(255, 255, 255, 0.5), rgba(217, 207, 245, 0.1));
+}
+.cloud.a {
+  width: 170px;
+  left: 9%;
+  top: 22%;
+}
+.cloud.b {
+  width: 130px;
+  right: 12%;
+  top: 13%;
+}
+.cloud.c {
+  width: 80px;
+  left: 24%;
+  top: 4%;
+}
+.star {
+  fill: light-dark(#fff7f0, #ffd88a);
+  width: 16px;
+}
+.star.a {
+  width: 34px;
+  fill: #ffd88a;
+  right: 20%;
+  top: 6%;
+}
+.star.b {
+  left: 21%;
+  top: 14%;
+}
+.star.c {
+  left: 6%;
+  top: 48%;
+  width: 11px;
+}
+.star.d {
+  right: 7%;
+  top: 40%;
+}
+.star.e {
+  left: 40%;
+  top: 6%;
+  width: 11px;
+}
+
+/* ---- sea ---- */
+#sea {
+  position: absolute;
+  inset: auto 0 0;
+  height: 27vh;
+  min-height: 150px;
+  overflow: clip;
+  overflow-clip-margin: 300px;
+  pointer-events: none;
+}
+.wave {
+  inset-inline: 0;
+  width: 100%;
+}
+.wave.back {
+  fill: light-dark(#b9dfec, #6f639f);
+  top: 0;
+  height: 100%;
+}
+.wave.mid {
+  fill: light-dark(#9fd3e6, #5b5296);
+  top: 16%;
+  height: 84%;
+}
+.wave.front {
+  fill: light-dark(#86c3da, #4a4282);
+  top: 42%;
+  height: 58%;
+}
+.lighthouse {
+  right: 9%;
+  bottom: 68%;
+  height: 24vh;
+  max-height: 210px;
+}
+.glow {
+  fill: rgba(255, 216, 138, 0.28);
+  animation: glow 1.6s ease-out;
+}
+.island {
+  fill: light-dark(#8e7cc9, #3a3068);
+}
+.tower {
+  fill: var(--paper);
+}
+.stripe {
+  fill: #f4a6b4;
+}
+.lamp {
+  fill: #ffd88a;
+}
+.ink {
+  fill: light-dark(#3e3560, #17122b);
+}
+.boat {
+  left: 50%;
+  bottom: 46%;
+  translate: -50%;
+  animation: sail 2.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.boat > svg {
+  display: block;
+  height: 21vh;
+  max-height: 190px;
+  transform-origin: 50% 90%;
+  animation: rock 2.6s ease-in-out;
+}
+.paper-shade {
+  fill: var(--paper-shade);
+  stroke: var(--paper-shade);
+}
+.paper {
+  fill: var(--paper);
+  stroke: var(--paper);
+}
+.fold {
+  fill: light-dark(#e3d8f8, #c9bbf0);
+}
+.cheek {
+  fill: #f4a6b4;
+}
+.face {
+  fill: #3e3560;
+}
+.smile {
+  fill: none;
+  stroke: #3e3560;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sail {
+    from {
+      left: 24%;
+    }
+  }
+  @keyframes rock {
+    20%,
+    60% {
+      rotate: -3deg;
+    }
+    40%,
+    80% {
+      rotate: 3deg;
+    }
+  }
+  @keyframes glow {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* ---- content ---- */
+main {
+  position: relative;
+  z-index: 1;
+  margin-top: 9vh;
+  width: min(680px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+h1 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 22px;
+  text-align: center;
+}
+button,
+.site {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  cursor: pointer;
+}
+button:hover,
+.site:hover {
+  background: var(--glass-hover);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+#search {
+  width: 100%;
+  height: 58px;
+  border-radius: 29px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  text-align: start;
+  box-shadow: 0 10px 30px var(--shadow);
+}
+.search-icon {
+  width: 20px;
+  height: 20px;
+  background: light-dark(#6a52b8, #b9a2f5);
+  mask: url("chrome://global/skin/icons/search-glass.svg") center / 20px;
+}
+#sites {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 104px);
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+.site {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px 10px;
+  border-radius: 20px;
+  text-decoration: none;
+}
+.site img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  /* The globe shown for a site without an icon takes the text colour. */
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+.site span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+footer {
+  position: absolute;
+  z-index: 1;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+footer button {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 18px;
+}
+#asleep {
+  color: light-dark(#2f2850, #f3eeff);
+  margin-inline-start: 8px;
+}
+
+@media (max-height: 560px) {
+  main {
+    margin-top: 4vh;
+  }
+  .boat,
+  .lighthouse {
+    display: none;
+  }
+}
+
+@media (forced-colors) {
+  #sky,
+  #sea {
+    display: none;
+  }
+}

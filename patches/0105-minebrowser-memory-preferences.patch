@@ -1,0 +1,56 @@
+diff --git a/browser/components/preferences/main.inc.xhtml b/browser/components/preferences/main.inc.xhtml
+index 23d240e898..f2d2a22d4c 100644
+--- a/browser/components/preferences/main.inc.xhtml
++++ b/browser/components/preferences/main.inc.xhtml
+@@ -194,6 +194,9 @@
+ <!-- MineBrowser: updates from GitHub releases -->
+ <html:setting-group groupid="mineUpdates" data-category="paneGeneral" data-srd-migrated="" hidden="true"/>
+ 
++<!-- MineBrowser: sleeping tabs -->
++<html:setting-group groupid="mineMemory" data-category="paneGeneral" data-srd-migrated="" hidden="true"/>
++
+ <!-- Performance -->
+ <html:setting-group groupid="performance" data-category="paneGeneral" hidden="true" data-srd-migrated="" />
+ 
+diff --git a/browser/components/preferences/main.js b/browser/components/preferences/main.js
+index f3e001b6f8..546dde7def 100644
+--- a/browser/components/preferences/main.js
++++ b/browser/components/preferences/main.js
+@@ -622,7 +622,7 @@ function createDefaultBrowserConfig({
+     l10nId: "is-default-browser-2",
+     control: "moz-promo",
+     controlAttrs: {
+-      imagesrc: "chrome://global/skin/illustrations/kit-happy.svg",
++      imagesrc: "chrome://branding/content/about-logo.svg",
+       imagedisplay: "cover",
+     },
+   };
+@@ -644,7 +644,7 @@ function createDefaultBrowserConfig({
+       },
+     ],
+     controlAttrs: {
+-      imagesrc: "chrome://global/skin/illustrations/kit-concerned.svg",
++      imagesrc: "chrome://branding/content/about-logo.svg",
+       imagedisplay: "cover",
+     },
+   };
+@@ -840,6 +840,7 @@ var gMainPane = {
+     initSettingGroup("profilePane");
+     initSettingGroup("mineDownloads");
+     initSettingGroup("mineUpdates");
++    initSettingGroup("mineMemory");
+ 
+     setEventListener("manageBrowserLanguagesButton", "command", function () {
+       gMainPane.showBrowserLanguagesSubDialog({ search: false });
+diff --git a/browser/components/preferences/preferences.js b/browser/components/preferences/preferences.js
+index 9566c945be..722729b183 100644
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -441,6 +441,7 @@ const CONFIG_PANES = Object.freeze({
+       "tabs",
+       "pageNavigation",
+       "media",
++      "mineMemory",
+       "performance",
+       "recommendations",
+     ],

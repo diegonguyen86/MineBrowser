@@ -173,3 +173,36 @@ mineupdate-prefs-auto =
     .description = Reads the project’s releases on GitHub. Nothing is installed without asking you.
 mineupdate-prefs-check =
     .label = Check for updates now
+
+## New tab page
+
+minenewtab-title = New Tab
+minenewtab-greeting-morning = Good morning, where shall we sail today?
+minenewtab-greeting-afternoon = Good afternoon, where to next?
+minenewtab-greeting-evening = Good evening, one more little trip?
+minenewtab-search = Search or enter an address
+minenewtab-downloads = Downloads
+minenewtab-history = History
+minenewtab-settings = Settings
+# $count: number of tabs that are not using memory
+minenewtab-asleep =
+    { $count ->
+        [one] { $count } tab is asleep to save memory
+       *[other] { $count } tabs are asleep to save memory
+    }
+
+## Memory settings
+
+minememory-prefs-header =
+    .label = Memory
+minememory-prefs-sleep =
+    .label = Put unused tabs to sleep
+    .description = A sleeping tab uses almost no memory and loads again when you open it. Pinned tabs, tabs playing sound and tabs with text you typed stay awake.
+minememory-prefs-sleep-never =
+    .label = Never
+# $value: minutes without opening the tab
+minememory-prefs-sleep-option =
+    .label = After { $value } minutes
+minememory-prefs-saver =
+    .label = Super saver
+    .description = Tabs sleep after 2 minutes, and tabs of the same site share one process. Best for computers with little memory; going back to a tab takes a little longer.

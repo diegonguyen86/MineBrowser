@@ -1,0 +1,195 @@
+{
+  "minebrowser": [
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 391,
+        "commit": 559
+      },
+      "ten": {
+        "processes": 24,
+        "ram": 1362,
+        "commit": 1723
+      },
+      "sites": {
+        "processes": 63,
+        "ram": 4640,
+        "commit": 5637
+      },
+      "tabs": {
+        "tabs": 30,
+        "asleep": 28
+      },
+      "asleep": {
+        "processes": 21,
+        "ram": 1635,
+        "commit": 2041
+      },
+      "later": {
+        "processes": 15,
+        "ram": 1292,
+        "commit": 1626
+      }
+    },
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 408,
+        "commit": 565
+      },
+      "ten": {
+        "processes": 24,
+        "ram": 1324,
+        "commit": 1684
+      },
+      "sites": {
+        "processes": 62,
+        "ram": 4643,
+        "commit": 5646
+      },
+      "tabs": {
+        "tabs": 30,
+        "asleep": 28
+      },
+      "asleep": {
+        "processes": 21,
+        "ram": 1405,
+        "commit": 1817
+      },
+      "later": {
+        "processes": 15,
+        "ram": 1336,
+        "commit": 1684
+      }
+    },
+    {
+      "idle": {
+        "processes": 10,
+        "ram": 403,
+        "commit": 558
+      },
+      "ten": {
+        "processes": 24,
+        "ram": 1409,
+        "commit": 1769
+      },
+      "sites": {
+        "processes": 64,
+        "ram": 4702,
+        "commit": 5712
+      },
+      "tabs": {
+        "tabs": 30,
+        "asleep": 28
+      },
+      "asleep": {
+        "processes": 22,
+        "ram": 1719,
+        "commit": 2155
+      },
+      "later": {
+        "processes": 15,
+        "ram": 1329,
+        "commit": 1642
+      }
+    }
+  ],
+  "chromium-coccoc": [
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 250,
+        "commit": 382
+      },
+      "ten": {
+        "processes": 19,
+        "ram": 1375,
+        "commit": 1685
+      },
+      "sites": {
+        "processes": 49,
+        "ram": 5128,
+        "commit": 5957
+      },
+      "tabs": {
+        "tabs": 30,
+        "asleep": 29,
+        "sample": "2 3.0 Twitch https://www.twitch.tv/ hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+      },
+      "asleep": {
+        "processes": 15,
+        "ram": 1416,
+        "commit": 1708
+      },
+      "later": {
+        "processes": 13,
+        "ram": 1046,
+        "commit": 1308
+      }
+    },
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 251,
+        "commit": 383
+      },
+      "ten": {
+        "processes": 19,
+        "ram": 1400,
+        "commit": 1687
+      },
+      "sites": {
+        "processes": 50,
+        "ram": 5250,
+        "commit": 6144
+      },
+      "tabs": {
+        "tabs": 30,
+        "asleep": 29,
+        "sample": "2 3.0 Twitch https://www.twitch.tv/ hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+      },
+      "asleep": {
+        "processes": 17,
+        "ram": 1753,
+        "commit": 2093
+      },
+      "later": {
+        "processes": 13,
+        "ram": 1070,
+        "commit": 1329
+      }
+    },
+    {
+      "idle": {
+        "processes": 11,
+        "ram": 242,
+        "commit": 375
+      },
+      "ten": {
+        "processes": 19,
+        "ram": 1393,
+        "commit": 1690
+      },
+      "sites": {
+        "processes": 50,
+        "ram": 5367,
+        "commit": 6198
+      },
+      "tabs": {
+        "tabs": 30,
+        "asleep": 29,
+        "sample": "2 3.0 Twitch https://www.twitch.tv/ hidden loaded hidden ✘️ [View Reason] ✘️ [View Reason] 0 ✔ [Toggle] just now [Load] [Urgent Discard] [Proactive Discard] [Freeze]"
+      },
+      "asleep": {
+        "processes": 15,
+        "ram": 1479,
+        "commit": 1744
+      },
+      "later": {
+        "processes": 13,
+        "ram": 1085,
+        "commit": 1320
+      }
+    }
+  ]
+}

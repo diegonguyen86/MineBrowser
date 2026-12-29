@@ -17,6 +17,14 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-016 — Giữ Gecko, giảm RAM bằng thẻ ngủ và trang thẻ mới riêng (2026-12-29)
+- Bối cảnh: người dùng thấy trình duyệt nặng, từng cân nhắc viết lại bằng Rust. Quyết định giữ Gecko; Fission (tách tiến trình theo trang) luôn bật vì là lớp bảo mật.
+- Quyết định: MineMemory.sys.mjs cho thẻ không xem trong `minebrowser.memory.sleepMinutes` phút đi ngủ, dùng luật loại trừ của TabUnloader, thêm: thẻ ghim, thẻ có chữ đang gõ, trang hỏi trước khi đóng. Rời máy 5 phút thì dọn cache mọi tiến trình.
+- about:newtab và about:home là trang riêng, chạy trong tiến trình chính như about:preferences (patch 0104). Không khởi động Activity Stream nên bớt một tiến trình; gợi ý trên thanh địa chỉ dùng `browser.topsites.component.enabled`.
+- Đo từng cách (bench/ram.mjs) và loại những cách không giảm: chỉnh GC và cache ảnh, tắt canvas GPU, WebRender phần mềm, bỏ tiến trình GPU.
+- Chỉ chữ trong ô hoặc tệp đã chọn mới giữ thẻ thức; ô tick, danh sách và ô trống thì không, vì nhiều trang tự đặt chúng. Sau khi có thẻ ngủ, dọn bộ nhớ lúc người dùng ngừng tay 30 giây.
+- Kết quả: bench/results/2026-12-29-ram.md và 2026-12-30-ram-30-the.md.
+
 ## D-015 — Giao diện bộ cài bằng WPF, NSIS lo phần cài (T5.2, 2026-12-27)
 - Quyết định: minebrowser.nsi bung `MineSetupUI.exe` (installer/ui, C# + XAML) và để nó gọi lại chính bộ cài với `/S`. Luồng `/UPDATE`, `/S` và gỡ cài không đổi. Giao diện không chạy được thì dùng các trang MUI cũ.
 - Lý do: .NET Framework 4 và csc có sẵn trong Windows 10/11 nên không thêm phụ thuộc. Đã loại: vẽ bằng nsDialogs (không bo góc, không chuyển động, ảnh mờ ở DPI cao).

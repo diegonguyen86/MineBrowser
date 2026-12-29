@@ -67,6 +67,26 @@ pref("network.http.speculative-parallel-limit", 20);
 pref("browser.cache.disk.capacity", 1048576);   // KB = 1 GB
 pref("browser.tabs.unloadOnLowMemory", true);
 pref("browser.sessionstore.interval", 60000);   // ms
+// Thẻ không xem trong N phút thì ngủ (MineMemory.sys.mjs); 0 = không bao giờ.
+pref("minebrowser.memory.sleepMinutes", 15);
+pref("minebrowser.memory.saver", false);
+pref("dom.ipc.processPrelaunch.fission.number", 1);
+
+// --- Giao diện ---
+// Kiểu bo tròn sẵn có của Gecko, MineBrowserShell tô màu. Trang thẻ mới là
+// trang riêng (bản vá 0104), không dùng Activity Stream của Mozilla.
+pref("browser.nova.enabled", true);
+pref("browser.newtab.preload", false);
+pref("browser.startup.homepage.abouthome_cache.enabled", false);
+pref("browser.topsites.component.enabled", true);
+pref("browser.ml.chat.enabled", false);
+pref("browser.ml.linkPreview.enabled", false);
+pref("browser.tabs.groups.smart.enabled", false);
+// Mục Cài đặt chỉ dành cho Firefox: AI, Firefox Labs, quảng bá Mozilla.
+pref("browser.preferences.aiControls", false);
+pref("browser.preferences.experimental.hidden", true);
+pref("browser.preferences.moreFromMozilla", false);
+pref("browser.settings-redesign.promo.dismissed", true);
 
 // --- MineDownloads (docs/03 mục 8) ---
 pref("minebrowser.downloads.enabled", true);
@@ -88,6 +108,6 @@ pref("minebrowser.torrent.enabled", false);
 // --- Phiên bản và cập nhật (MineUpdater.sys.mjs) ---
 // Phiên bản Firefox + số lần phát hành của MineBrowser. Tăng số này trước khi
 // chạy scripts\release.ps1; tag trên GitHub là "v" + số này.
-pref("minebrowser.version", "153.8.0.1");
+pref("minebrowser.version", "153.8.0.2");
 pref("minebrowser.update.auto", true);
 pref("minebrowser.update.url", "https://api.github.com/repos/diegonguyen86/MineBrowser/releases/latest");

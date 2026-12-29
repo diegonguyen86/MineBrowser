@@ -12,6 +12,11 @@ const P = "minebrowser.downloads.";
 
 document.l10n?.addResourceIds(["browser/minedownloads.ftl"]);
 
+const theme = document.createElement("link");
+theme.rel = "stylesheet";
+theme.href = "chrome://browser/content/minedownloads/theme.css";
+document.head.append(theme);
+
 Preferences.addAll([
   { id: P + "enabled", type: "bool" },
   { id: P + "connections", type: "int" },
@@ -23,6 +28,8 @@ Preferences.addAll([
   { id: P + "hideNativeButton", type: "bool" },
   { id: P + "showCompletedNotification", type: "bool" },
   { id: "minebrowser.update.auto", type: "bool" },
+  { id: "minebrowser.memory.sleepMinutes", type: "int" },
+  { id: "minebrowser.memory.saver", type: "bool" },
 ]);
 
 const whenEnabled = {
@@ -89,6 +96,19 @@ Preferences.addSetting({
   onUserClick: () => window.browsingContext.topChromeWindow.openAboutDialog(),
 });
 
+Preferences.addSetting({
+  id: "mineMemorySaver",
+  pref: "minebrowser.memory.saver",
+});
+Preferences.addSetting({
+  id: "mineMemorySleep",
+  pref: "minebrowser.memory.sleepMinutes",
+  deps: ["mineMemorySaver"],
+  disabled: ({ mineMemorySaver }) => mineMemorySaver.value,
+  get: value => String(value),
+  set: value => parseInt(value, 10) || 0,
+});
+
 const options = (prefix, values) =>
   values.map(value => ({
     value: String(value),
@@ -97,6 +117,22 @@ const options = (prefix, values) =>
   }));
 
 SettingGroupManager.registerGroups({
+  mineMemory: {
+    l10nId: "minememory-prefs-header",
+    headingLevel: 2,
+    items: [
+      {
+        id: "mineMemorySleep",
+        l10nId: "minememory-prefs-sleep",
+        control: "moz-select",
+        options: [
+          { value: "0", l10nId: "minememory-prefs-sleep-never" },
+          ...options("minememory-prefs-sleep", [5, 15, 30, 60, 120]),
+        ],
+      },
+      { id: "mineMemorySaver", l10nId: "minememory-prefs-saver" },
+    ],
+  },
   mineUpdates: {
     l10nId: "mineupdate-prefs-header",
     headingLevel: 2,
