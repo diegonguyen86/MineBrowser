@@ -67,7 +67,7 @@ add_setup(async function () {
       "https://github.com/diegonguyen86/MineBrowser/releases/download/";
     reset();
     Services.prefs.clearUserPref("minebrowser.update.url");
-    Services.prefs.clearUserPref("minebrowser.update.lastCheck");
+    Services.prefs.clearUserPref("minebrowser.update.auto");
     Services.prefs.clearUserPref("browser.sessionstore.resume_session_once");
     Services.env.set("XRE_PROFILE_PATH", "");
     Services.env.set("XRE_PROFILE_LOCAL_PATH", "");
@@ -109,6 +109,41 @@ add_task(async function test_update_from_notification() {
   );
   Assert.equal(Services.env.get("XRE_PROFILE_PATH"), PathUtils.profileDir);
   gNotificationBox.removeNotification(bar);
+});
+
+add_task(async function test_background_check() {
+  const bar = () =>
+    gNotificationBox.getNotificationWithValue("minebrowser-update");
+  const close = async () => {
+    const closing = bar();
+    gNotificationBox.removeNotification(closing);
+    await BrowserTestUtils.waitForCondition(
+      () => !closing.isConnected,
+      "bar has slid away"
+    );
+  };
+  reset();
+  await offer({ tag: "v1.0" });
+  await MineUpdater.checkInBackground();
+  Assert.ok(!bar(), "silent while up to date");
+
+  await offer({ tag: "v999.0.0.2" });
+  Services.prefs.setBoolPref("minebrowser.update.auto", false);
+  await MineUpdater.checkInBackground();
+  Assert.ok(!bar(), "can be turned off");
+  Services.prefs.clearUserPref("minebrowser.update.auto");
+
+  await MineUpdater.checkInBackground();
+  Assert.ok(bar(), "a release that came a moment later is announced");
+  await close();
+  await MineUpdater.checkInBackground();
+  Assert.ok(!bar(), "a closed bar stays closed for this version");
+
+  reset();
+  await offer({ tag: "v999.0.0.3" });
+  await MineUpdater.checkInBackground();
+  Assert.ok(bar(), "the next version is announced again");
+  await close();
 });
 
 add_task(async function test_file_changed_after_download() {
@@ -171,19 +206,18 @@ add_task(async function test_about_dialog() {
   const win = await loaded;
   const button = win.document.getElementById("mineUpdateButton");
   await win.document.l10n.translateElements([button]);
-  Assert.equal(button.label, "Check for updates");
   Assert.ok(
     !win.document.getElementById("checkForUpdatesButton"),
     "Mozilla's updater is gone"
   );
-  button.doCommand();
   await BrowserTestUtils.waitForCondition(
     () => button.label === "Download update",
-    "offers the update"
+    "offers the update without being asked"
   );
-  Assert.stringContains(
-    win.document.getElementById("mineUpdateStatus").textContent,
-    "999.0.0.1 is available"
+  const status = win.document.getElementById("mineUpdateStatus");
+  await BrowserTestUtils.waitForCondition(
+    () => status.textContent.includes("999.0.0.1 is available"),
+    "names the new version"
   );
   await BrowserTestUtils.closeWindow(win);
 });

@@ -5,7 +5,8 @@
 /**
  * Updates MineBrowser from its GitHub releases.
  *
- * Once a day the latest release is read from the GitHub API. When its tag is
+ * When the browser starts, and every hour after that, the latest release is
+ * read from the GitHub API. When its tag is
  * newer than this build, the user is offered the update. Nothing is downloaded
  * or installed before they agree. The installer must match the SHA-256 that
  * GitHub publishes for it, and is checked again right before it runs.
@@ -40,10 +41,10 @@ const UNINSTALL_KEY =
 const NOTIFICATION_ID = "minebrowser-update";
 const FTL = "browser/minedownloads.ftl";
 
-const FIRST_CHECK_MS = 30 * 1000;
+// Lets the first window finish opening.
+const FIRST_CHECK_MS = 5 * 1000;
 const CHECK_TIMEOUT_MS = 30 * 1000;
-const POLL_MS = 60 * 60 * 1000;
-const CHECK_EVERY_S = 24 * 60 * 60;
+const CHECK_EVERY_MS = 60 * 60 * 1000;
 const MAX_INSTALLER_BYTES = 1024 * 1024 * 1024;
 
 /**
@@ -98,6 +99,8 @@ class Updater {
   #timer = null;
   #listeners = new Set();
   #notification = null;
+  // The version the user was told about; closing the bar is an answer.
+  #announced = null;
   #abort = null;
 
   // Replaced by tests, which cannot use GitHub or run an installer.
@@ -124,8 +127,8 @@ class Updater {
     if (AppConstants.platform !== "win" || Cu.isInAutomation) {
       return;
     }
-    setTimeout(() => this.#checkIfDue(), FIRST_CHECK_MS);
-    this.#timer = setInterval(() => this.#checkIfDue(), POLL_MS);
+    setTimeout(() => this.checkInBackground(), FIRST_CHECK_MS);
+    this.#timer = setInterval(() => this.checkInBackground(), CHECK_EVERY_MS);
   }
 
   browserQuitApplicationGranted() {
@@ -133,18 +136,20 @@ class Updater {
     this.#abort?.abort();
   }
 
-  async #checkIfDue() {
-    const now = Math.floor(Date.now() / 1000);
-    const last = Services.prefs.getIntPref(P + "lastCheck", 0);
-    if (
-      !Services.prefs.getBoolPref(P + "auto", true) ||
-      // A clock that was set back must not stop the checks.
-      (last <= now && now - last < CHECK_EVERY_S)
-    ) {
+  /** The check that nobody asked for: silent unless there is an update. */
+  async checkInBackground() {
+    if (!Services.prefs.getBoolPref(P + "auto", true)) {
       return;
     }
-    await this.check();
-    if (["available", "ready"].includes(this.state)) {
+    // An update that is already on offer stays as it is.
+    if (this.state !== "available") {
+      await this.check();
+    }
+    if (
+      ["available", "ready"].includes(this.state) &&
+      this.#announced !== this.update.version
+    ) {
+      this.#announced = this.update.version;
       await this.notifyUser();
     }
   }
@@ -194,7 +199,6 @@ class Updater {
       this.update = response.ok
         ? parseRelease(await response.json(), this.version, this.assetPrefix)
         : null;
-      Services.prefs.setIntPref(P + "lastCheck", Math.floor(Date.now() / 1000));
       if (!this.update) {
         // The installer of the version that is now running.
         await IOUtils.remove(this.#dir, {
@@ -538,6 +542,9 @@ class Updater {
     const unsubscribe = this.subscribe(render);
     win.addEventListener("unload", unsubscribe, { once: true });
     render();
+    if (this.state !== "available") {
+      this.check();
+    }
   }
 }
 

@@ -2,7 +2,7 @@
 .SYNOPSIS
   Phát hành dist\MineBrowser-Setup-<phiên bản>.exe lên GitHub Releases.
 .DESCRIPTION
-  Trình duyệt đã cài sẽ thấy bản này trong vòng một ngày (MineUpdater.sys.mjs).
+  Trình duyệt đã cài sẽ thấy bản này trong vòng một giờ (MineUpdater.sys.mjs).
   Trước đó: tăng "minebrowser.version" trong firefox-branding.js, build, đóng gói,
   chạy scripts\installer.ps1, commit và push.
   Với -Prerelease, trình duyệt chưa thấy bản này cho tới khi chạy:
