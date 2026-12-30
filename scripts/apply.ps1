@@ -88,6 +88,16 @@ foreach ($tp in $thirdParty) {
     }
 }
 
+# Chuỗi tiếng Việt của MineBrowser nằm cạnh bản dịch của Mozilla (fetch.ps1).
+$l10nVi = Join-Path (Split-Path -Parent $Engine) 'l10n\vi'
+if (-not (Test-Path $l10nVi)) {
+    throw "[apply.ps1] Không thấy $l10nVi — hãy chạy scripts\fetch.ps1 trước."
+}
+if ($PSCmdlet.ShouldProcess($l10nVi, 'Copy l10n\vi')) {
+    Copy-Item (Join-Path $repoRoot 'l10n\vi\browser\*') (Join-Path $l10nVi 'browser\browser') -Recurse -Force
+    Write-Host "[apply.ps1] Chép chuỗi tiếng Việt."
+}
+
 $patchesDir = Join-Path $repoRoot 'patches'
 $appliedCount = 0
 if (Test-Path $patchesDir) {

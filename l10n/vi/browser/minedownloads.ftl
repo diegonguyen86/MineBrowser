@@ -106,6 +106,12 @@ minedownloads-prefs-notify =
 
 minemedia-download = Tải xuống
 minemedia-quality-button = Chọn chất lượng
+# Accessible name of the ✕ next to the Download button.
+minemedia-hide-button = Ẩn nút này
+minemedia-hide-video = Ẩn ở video này
+minemedia-hide-site = Ẩn ở trang web này
+minemedia-hide-always = Luôn ẩn
+minemedia-no-video = Địa chỉ trang này không phải là một video. Hãy mở trang riêng của video rồi thử lại.
 minemedia-queued = Đã thêm lượt tải. Mở Tải xuống để xem tiến độ.
 minemedia-stream-pending = Luồng này cần bộ xử lý HLS/DASH, hiện chưa sẵn sàng.
 minemedia-failed = Không thể bắt đầu tải video này.
@@ -131,6 +137,11 @@ minemedia-panel-button =
     .label = Tải video & audio
     .tooltiptext = Tải video & audio trên trang này
 minemedia-panel-title = Tải video & audio
+# Shown when the user hid the button over the videos of this site.
+minemedia-panel-show-button = Hiện lại nút Tải xuống trên video
+minemedia-prefs-button =
+    .label = Hiện nút Tải xuống trên video
+    .description = Kéo nút tới chỗ bạn muốn trên video. Nút trên thanh công cụ luôn dùng được.
 minemedia-panel-empty = Chưa thấy video trên trang này. Hãy phát video rồi mở lại.
 
 ## Cập nhật MineBrowser, đọc từ GitHub Releases của dự án
@@ -174,6 +185,19 @@ minenewtab-search = Tìm kiếm hoặc nhập địa chỉ
 minenewtab-downloads = Tải xuống
 minenewtab-history = Lịch sử
 minenewtab-settings = Cài đặt
+minenewtab-add-site = Thêm trang
+# $name: name of the site
+minenewtab-edit-site =
+    .title = Sửa { $name }
+    .aria-label = Sửa { $name }
+minenewtab-editor-add = Thêm trang
+minenewtab-editor-edit = Sửa trang
+minenewtab-editor-name = Tên
+minenewtab-editor-address = Địa chỉ
+minenewtab-editor-bad-address = Hãy nhập một địa chỉ web, ví dụ youtube.com
+minenewtab-editor-remove = Xoá
+minenewtab-editor-cancel = Huỷ
+minenewtab-editor-save = Lưu
 # $count: number of tabs that are not using memory
 minenewtab-asleep = { $count } thẻ đang ngủ để nhẹ máy
 

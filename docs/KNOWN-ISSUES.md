@@ -11,6 +11,9 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T2.6] Proxy: hỏi Necko proxy cho từng URL (thủ công, PAC, tự dò, hệ thống đều được). Proxy SOCKS/HTTPS → để Firefox tải. Proxy HTTP cần đăng nhập: aria2 không có mật khẩu nên lượt tải sẽ lỗi. — thấp.
 
 ## Lỗi phát sinh
+- [D-018] Khoảng 2% chuỗi của Firefox chưa có tiếng Việt, chủ yếu ở trang kỹ thuật (about:webauthn, about:webrtc) và thông báo cho lập trình viên. — thấp.
+- [D-018] Việc nhận ra video trong trình phát thu nhỏ của YouTube chỉ được thử tay trên trang thật, chưa có test tự động. — trung bình.
+- [D-018] Ở góc mặc định, nút tải che nút đóng của trình phát thu nhỏ YouTube; kéo nút đi chỗ khác. — thấp.
 - [D-017] Chỉ nhận ra game chạy toàn màn hình. Game trong cửa sổ thường không được nhường; ngược lại, chương trình khác toàn màn hình (trình chiếu, trình phát video) cũng được nhường như game. — thấp.
 - [D-017] Chưa đo FPS trong game thật, mới đo RAM với cửa sổ giả. Trên máy có hai card đồ hoạ, game web chạy bằng card tích hợp kể cả khi trang xin card mạnh. — trung bình.
 - [D-016] Lúc vừa mở, MineBrowser vẫn tốn RAM hơn Cốc Cốc khoảng 140 MB; phần lớn là tiến trình đồ hoạ (khoảng 230 MB; card tích hợp lấy bộ nhớ từ RAM). — trung bình.
@@ -21,7 +24,6 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T5.1] browser/installer/package-manifest.in không có aria2c.exe nên `mach package` bỏ nó; scripts/postprocess.ps1 chép lại. Installer (T5.2, scripts/installer.ps1) lấy từ dist\MineBrowser. — thấp.
 - [T5.2] Hồ sơ Firefox gắn với thư mục cài: bản cài mới dùng hồ sơ mới, không tự lấy dấu trang của bản chạy từ dist. Chọn lại hồ sơ cũ trong about:profiles. — trung bình.
 - [T0.4] Exe chưa ký số (chờ chứng chỉ T5.3); SmartScreen sẽ cảnh báo. private_browsing.exe mới kiểm icon/version, chưa chạy thử. — trung bình.
-- [T1.1] Bản tiếng Việt (l10n/vi) chưa được đóng gói; bản build hiện là en-US. — trung bình — GĐ4 làm langpack/repack.
 - [upstream] "Failed to import bookmarks" khi chạy --headless --screenshot: có cả ở firefox.exe gốc chưa sửa → không do MineBrowser.
 - [T2.8] Pref `minebrowser.downloads.askWhereToSave` chưa được service dùng nên không có trên trang cài đặt; muốn hỏi nơi lưu thì hiện phải tắt MineDownloads. — thấp.
 - [T2.8] Khối cài đặt chỉ hiện ở pane Tải xuống của giao diện cài đặt mới (mặc định Fx153). Ở giao diện cũ (`browser.settings-redesign.enabled`=false) nó nằm dưới mục Tải xuống của Tổng quát, nhưng chưa có test cho chế độ đó. — thấp.

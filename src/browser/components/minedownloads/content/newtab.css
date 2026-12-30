@@ -296,6 +296,92 @@ button:hover,
   white-space: nowrap;
   font-size: 13px;
 }
+.letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  background: light-dark(#ded3f8, #5b4a86);
+}
+.add {
+  width: 100%;
+  height: 100%;
+  border-style: dashed;
+}
+#sites li {
+  position: relative;
+  min-width: 0;
+}
+.edit {
+  position: absolute;
+  inset: 4px 4px auto auto;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  line-height: 1;
+  border-radius: 11px;
+  opacity: 0;
+}
+li:hover > .edit,
+.edit:focus-visible {
+  opacity: 1;
+}
+
+/* ---- add or change a site ---- */
+#editor {
+  width: min(380px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 22px;
+  border: 0;
+  border-radius: 24px;
+  color: var(--ink);
+  background: light-dark(#fffdf8, #2e2749);
+  box-shadow: 0 16px 48px var(--shadow);
+}
+#editor::backdrop {
+  background: rgba(30, 24, 52, 0.4);
+}
+#editor h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+#editor label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13px;
+}
+#editor input {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid light-dark(#c9b8f2, #6b6190);
+  border-radius: 14px;
+  font: inherit;
+  color: inherit;
+  background: light-dark(#ffffff, #241e3c);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.actions button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
+  border-color: light-dark(#c9b8f2, #6b6190);
+}
+.actions .space {
+  flex: 1;
+}
+#site-save {
+  color: #fff7f0;
+  background: #57429f;
+}
+
 footer {
   position: absolute;
   z-index: 1;

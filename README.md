@@ -19,14 +19,14 @@ Tải `MineBrowser-Setup-….exe` ở [bản phát hành mới nhất](https://g
 - **Tải tệp đa luồng** bằng [aria2](https://github.com/aria2/aria2): tạm dừng, tải tiếp, kể cả sau khi mở lại trình duyệt.
 - **Nhẹ RAM:** thẻ không xem trong 15 phút tự ngủ và tải lại khi mở. Thẻ đã ghim, đang phát tiếng hoặc có chữ đang gõ thì luôn thức. Đổi thời gian hoặc bật **Super saver** ở Settings → Tabs and browsing → Memory.
 - **Nhường máy cho game:** khi có game chạy toàn màn hình, thẻ không dùng đi ngủ và RAM được trả lại cho Windows ([số đo](bench/results/2026-12-30-game.md)). Thẻ có game web thì luôn thức.
-- Trang thẻ mới riêng, không quảng cáo, không tin tức.
+- **Tiếng Việt** sẵn có, đổi sang tiếng Anh trong Cài đặt → Ngôn ngữ.
+- Trang thẻ mới riêng, tự thêm trang hay dùng, không quảng cáo, không tin tức.
 - Tắt sẵn telemetry và một số tính năng thừa. Vẫn cài được tiện ích của Firefox.
 
 ## Giới hạn
 - Không tải nội dung có DRM (Netflix, một số video Vimeo...).
 - Cần `ffmpeg` trên PATH để ghép hình với tiếng và xuất MP3, và `deno` hoặc `node` để tải từ YouTube.
 - Exe chưa ký số nên Windows SmartScreen có thể cảnh báo.
-- Giao diện bản đóng gói hiện là tiếng Anh.
 - Danh sách đầy đủ: [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
 
 ## Build trên Windows
@@ -47,7 +47,7 @@ scripts\fetch.ps1                 # lấy mã nguồn Firefox theo upstream.json
 scripts\mach.ps1 bootstrap --no-system-changes   # lần đầu: chọn "Firefox for Desktop Artifact Mode"
 scripts\apply.ps1                 # chép src/ và áp patches/
 scripts\mach.ps1 build
-scripts\mach.ps1 package
+scripts\mach.ps1 package-multi-locale --locales en-US vi
 scripts\postprocess.ps1           # tạo dist\MineBrowser\minebrowser.exe
 scripts\installer.ps1             # tạo bộ cài dist\MineBrowser-Setup-<phiên bản>.exe
 ```

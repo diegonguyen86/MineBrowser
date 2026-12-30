@@ -666,3 +666,125 @@ add_task(async function test_proxy_routes() {
     await SpecialPowers.popPrefEnv();
   }
 });
+
+add_task(async function test_move_and_hide() {
+  const real = MineDownloadService.probeVideo;
+  MineDownloadService.probeVideo = async () => ({
+    title: "",
+    drm: false,
+    choices: [
+      { id: "v720", height: 720, audioOnly: false, selector: "x", size: 0 },
+    ],
+  });
+  const PREFS = ["button", "buttonX", "buttonY"].map(
+    name => `minebrowser.media.${name}`
+  );
+  registerCleanupFunction(() => {
+    MineDownloadService.probeVideo = real;
+    PREFS.forEach(name => Services.prefs.clearUserPref(name));
+    Services.perms.removeAll();
+  });
+
+  const mouse = (browser, x, y, type) =>
+    BrowserTestUtils.synthesizeMouseAtPoint(x, y, { type }, browser);
+  const menuOf = async browser => {
+    let menu = [];
+    await TestUtils.waitForCondition(async () => {
+      menu = (await controls(browser))[0]?.menu ?? [];
+      return menu.length;
+    }, "list opens");
+    return menu;
+  };
+  const hide = async (browser, index) => {
+    await clickBar(browser, "hideAt");
+    const menu = await menuOf(browser);
+    is(menu.length, 3, `ways to hide: ${menu}`);
+    const at = await SpecialPowers.spawn(browser, [index], i => {
+      return content.windowGlobalChild
+        .getActor("MineMedia")
+        .controlsForTests()[0].items[i];
+    });
+    await BrowserTestUtils.synthesizeMouseAtPoint(at.x, at.y, {}, browser);
+  };
+  const staysHidden = async browser => {
+    await TestUtils.waitForCondition(async () => {
+      await hover(browser);
+      return !(await controls(browser))[0].visible;
+    }, "bar goes away");
+    for (let i = 0; i < 5; i++) {
+      await hover(browser);
+      // eslint-disable-next-line mozilla/no-arbitrary-setTimeout
+      await new Promise(resolve => setTimeout(resolve, 60));
+      ok(!(await controls(browser))[0].visible, "and stays away");
+    }
+  };
+
+  await BrowserTestUtils.withNewTab(base + "/blob", async browser => {
+    const before = await waitForControl(
+      browser,
+      c => c.visible && !/…/.test(c.quality)
+    );
+    const { x, y } = before.main;
+    await mouse(browser, x, y, "mousedown");
+    for (const part of [0.2, 0.6, 1]) {
+      await mouse(browser, x - 300 * part, y + 200 * part, "mousemove");
+    }
+    await mouse(browser, x - 300, y + 200, "mouseup");
+    let after;
+    await TestUtils.waitForCondition(async () => {
+      after = (await controls(browser))[0];
+      return Math.abs(after.main.x - (x - 300)) < 3;
+    }, "bar follows the pointer");
+    Assert.less(Math.abs(after.main.y - (y + 200)), 3, "in both directions");
+    is(after.status, "", "letting go does not start a download");
+    await TestUtils.waitForCondition(
+      () => Services.prefs.prefHasUserValue(PREFS[1]),
+      "the place is remembered"
+    );
+
+    await hide(browser, 0);
+    await staysHidden(browser);
+  });
+
+  await BrowserTestUtils.withNewTab(base + "/blob", async browser => {
+    const moved = await waitForControl(browser);
+    Assert.less(moved.main.x, 400, "the next video keeps the place");
+    await hide(browser, 1);
+    await staysHidden(browser);
+    const actor =
+      browser.browsingContext.currentWindowGlobal.getActor("MineMedia");
+    await TestUtils.waitForCondition(() => actor.buttonHidden, "for the site");
+    ok(Services.prefs.getBoolPref(PREFS[0]), "and only there");
+    is(
+      (await actor.probeForPanel()).status,
+      "choices",
+      "the toolbar panel still works"
+    );
+    actor.showButton();
+    await waitForControl(browser);
+    await hide(browser, 2);
+    await staysHidden(browser);
+    ok(!Services.prefs.getBoolPref(PREFS[0]), "hidden everywhere");
+    actor.showButton();
+    await waitForControl(browser);
+  });
+});
+
+add_task(async function test_page_without_a_video() {
+  const real = MineDownloadService.probeVideo;
+  MineDownloadService.probeVideo = async () => ({
+    title: "list",
+    drm: false,
+    choices: [],
+    warning: "",
+    formats: 0,
+  });
+  try {
+    await BrowserTestUtils.withNewTab(base + "/blob", async browser => {
+      const status = await clickControl(browser);
+      ok(/own page/.test(status), `says what to do: ${status}`);
+    });
+  } finally {
+    MineDownloadService.probeVideo = real;
+  }
+});

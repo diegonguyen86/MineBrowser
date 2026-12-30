@@ -7,6 +7,9 @@
 pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "");
 pref("startup.homepage_welcome_url.additional", "");
+// Vietnamese unless the user picks another language in the settings. A build
+// without it shows English.
+pref("intl.locale.requested", "vi");
 // The time interval between checks for a new version (in seconds)
 pref("app.update.interval", 86400); // 24 hours
 // Give the user x seconds to react before showing the big UI. default=24 hours
@@ -104,12 +107,16 @@ pref("minebrowser.downloads.hideNativeButton", true);
 pref("minebrowser.downloads.showCompletedNotification", true);
 pref("minebrowser.downloads.loglevel", "Warn");
 pref("minebrowser.mediaSniffer.enabled", true);
+// The Download bar over videos: shown, and its place in thousandths of the video.
+pref("minebrowser.media.button", true);
+pref("minebrowser.media.buttonX", 1000);
+pref("minebrowser.media.buttonY", 0);
 pref("minebrowser.mediaSniffer.minVideoSizePx", 200);
 pref("minebrowser.torrent.enabled", false);
 
 // --- Phiên bản và cập nhật (MineUpdater.sys.mjs) ---
 // Phiên bản Firefox + số lần phát hành của MineBrowser. Tăng số này trước khi
 // chạy scripts\release.ps1; tag trên GitHub là "v" + số này.
-pref("minebrowser.version", "153.8.0.3");
+pref("minebrowser.version", "153.8.0.4");
 pref("minebrowser.update.auto", true);
 pref("minebrowser.update.url", "https://api.github.com/repos/diegonguyen86/MineBrowser/releases/latest");

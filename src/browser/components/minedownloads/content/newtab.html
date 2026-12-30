@@ -46,6 +46,34 @@
       <ul id="sites"></ul>
     </main>
 
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="editor-form" novalidate>
+        <h2 id="editor-title"></h2>
+        <label for="site-name" data-l10n-id="minenewtab-editor-name"></label>
+        <input id="site-name" type="text" maxlength="60" />
+        <label for="site-url" data-l10n-id="minenewtab-editor-address"></label>
+        <input id="site-url" type="text" inputmode="url" spellcheck="false" />
+        <div class="actions">
+          <button
+            id="site-remove"
+            type="button"
+            data-l10n-id="minenewtab-editor-remove"
+          ></button>
+          <span class="space"></span>
+          <button
+            id="site-cancel"
+            type="button"
+            data-l10n-id="minenewtab-editor-cancel"
+          ></button>
+          <button
+            id="site-save"
+            type="submit"
+            data-l10n-id="minenewtab-editor-save"
+          ></button>
+        </div>
+      </form>
+    </dialog>
+
     <div id="sea" aria-hidden="true">
       <svg class="wave back" viewBox="0 0 1520 160" preserveAspectRatio="none">
         <path

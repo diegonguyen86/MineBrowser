@@ -8,6 +8,7 @@ import { MineDownloadService } from "moz-src:///browser/components/minedownloads
 const STREAM_TYPE = /mpegurl|dash\+xml/i;
 const STREAM_URL = /\.(m3u8|mpd)(?:[?#]|$)/i;
 const MAX_STREAMS = 3;
+const HIDDEN_PERMISSION = "minemedia-button";
 
 /** Validates media messages in the parent and preserves origin attributes. */
 export class MineMediaParent extends JSWindowActorParent {
@@ -18,7 +19,15 @@ export class MineMediaParent extends JSWindowActorParent {
 
   receiveMessage(message) {
     if (message.name === "MineMedia:Probe") {
-      return this.#probe(message.data?.url);
+      return this.#probe(message.data?.url, message.data?.youTubeId);
+    }
+    if (message.name === "MineMedia:MoveButton") {
+      this.#moveButton(message.data);
+      return undefined;
+    }
+    if (message.name === "MineMedia:HideButton") {
+      this.#hideButton(message.data?.where);
+      return undefined;
     }
     if (message.name === "MineMedia:Start") {
       return this.#start(message.data?.choiceId);
@@ -56,6 +65,76 @@ export class MineMediaParent extends JSWindowActorParent {
       tabId: this.browsingContext.top.id,
     });
     return undefined;
+  }
+
+  #moveButton(at) {
+    for (const [name, value] of [
+      ["buttonX", at?.x],
+      ["buttonY", at?.y],
+    ]) {
+      if (value >= 0 && value <= 1) {
+        Services.prefs.setIntPref(
+          `minebrowser.media.${name}`,
+          Math.round(value * 1000)
+        );
+      }
+    }
+  }
+
+  #hideButton(where) {
+    if (where === "always") {
+      Services.prefs.setBoolPref("minebrowser.media.button", false);
+    } else if (where === "site") {
+      const { perms } = Services;
+      Services.perms.addFromPrincipal(
+        this.manager.documentPrincipal,
+        HIDDEN_PERMISSION,
+        perms.DENY_ACTION,
+        this.browsingContext.usePrivateBrowsing
+          ? perms.EXPIRE_SESSION
+          : perms.EXPIRE_NEVER
+      );
+    }
+  }
+
+  /** The user hid the bar over the videos of this document. */
+  get buttonHidden() {
+    return (
+      !Services.prefs.getBoolPref("minebrowser.media.button", true) ||
+      Services.perms.testPermissionFromPrincipal(
+        this.manager.documentPrincipal,
+        HIDDEN_PERMISSION
+      ) === Services.perms.DENY_ACTION
+    );
+  }
+
+  showButton() {
+    Services.prefs.setBoolPref("minebrowser.media.button", true);
+    Services.perms.removeFromPrincipal(
+      this.manager.documentPrincipal,
+      HIDDEN_PERMISSION
+    );
+    // The video on screen may have been hidden on its own.
+    this.sendAsyncMessage("MineMedia:ShowButton");
+  }
+
+  /**
+   * The page to read a video from. The address of the tab is that page,
+   * except where YouTube plays a video over another one.
+   *
+   * @param {string} youTubeId sent by the content process, so not trusted
+   */
+  #pageOf(youTubeId) {
+    const { documentURI, documentPrincipal } = this.manager;
+    if (
+      typeof youTubeId === "string" &&
+      /^[\w-]{11}$/.test(youTubeId) &&
+      documentPrincipal?.schemeIs("https") &&
+      /(^|\.)youtube\.com$/.test(documentPrincipal.host)
+    ) {
+      return `https://www.youtube.com/watch?v=${youTubeId}`;
+    }
+    return documentURI?.spec ?? "";
   }
 
   #enabled() {
@@ -157,12 +236,13 @@ export class MineMediaParent extends JSWindowActorParent {
    * - the file itself when a <video> plays a plain http(s) file.
    *
    * @param {string} mediaUrl the <video>'s current source
+   * @param {string} [youTubeId] what a YouTube player says it plays
    */
-  async #probe(mediaUrl) {
+  async #probe(mediaUrl, youTubeId = "") {
     if (!this.#enabled()) {
       return { status: "failed" };
     }
-    const pageUrl = this.manager.documentURI?.spec ?? "";
+    const pageUrl = this.#pageOf(youTubeId);
     const principal = this.manager.documentPrincipal;
     if (!/^https?:/i.test(pageUrl) || !principal || principal.isNullPrincipal) {
       return { status: "failed" };
@@ -229,8 +309,9 @@ export class MineMediaParent extends JSWindowActorParent {
       }
     }
     if (!list.length && result) {
-      // yt-dlp answered but found nothing to save: say what it saw.
-      status = "error";
+      // yt-dlp answered but found nothing to save. Without any format the
+      // page is a list of videos; otherwise say what it saw.
+      status = result.formats ? "error" : "no-video";
       message =
         `no video formats (${result.formats} formats). ${result.warning}`
           .trim()
@@ -287,11 +368,14 @@ export class MineMediaParent extends JSWindowActorParent {
   }
 
   /** Toolbar panel: same choices as the bar over the video. */
-  probeForPanel() {
+  async probeForPanel() {
     const dom = MineMediaRegistry.list(this.browsingContext.id).find(
       item => item.source === "dom"
     );
-    return this.#probe(dom?.url ?? "");
+    const youTubeId = await this.sendQuery("MineMedia:YouTubeId").catch(
+      () => ""
+    );
+    return this.#probe(dom?.url ?? "", youTubeId);
   }
 
   /**

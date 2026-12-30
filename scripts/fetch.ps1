@@ -94,6 +94,23 @@ if (-not (Test-Path $gitDir)) {
     }
 }
 
+# Bản dịch tiếng Việt chính thức của Mozilla, đúng bản mà Firefox này dùng.
+$l10n = Join-Path (Split-Path -Parent $Engine) 'l10n'
+if ($PSCmdlet.ShouldProcess($l10n, 'Lấy bản dịch vi')) {
+    $changesets = Get-Content -Raw (Join-Path $Engine 'browser\locales\l10n-changesets.json') | ConvertFrom-Json
+    $revision = $changesets.vi.revision
+    if (-not (Test-Path (Join-Path $l10n '.git'))) {
+        & git clone --filter=blob:none --no-checkout https://github.com/mozilla-l10n/firefox-l10n.git $l10n
+        if ($LASTEXITCODE -ne 0) { throw "git clone bản dịch thất bại" }
+        & git -C $l10n sparse-checkout set vi
+    } else {
+        & git -C $l10n fetch --quiet origin
+    }
+    & git -C $l10n checkout --quiet -f $revision
+    if ($LASTEXITCODE -ne 0) { throw "git checkout bản dịch $revision thất bại" }
+    Write-Host "[fetch.ps1] Bản dịch vi: $revision"
+}
+
 if (-not $WhatIfPreference -and (Test-Path $gitDir)) {
     $head = & git -C $Engine rev-parse --short HEAD
     Write-Host "[fetch.ps1] Hoàn tất. HEAD = $head ($ref)"

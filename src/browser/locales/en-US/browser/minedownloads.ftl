@@ -109,6 +109,12 @@ minedownloads-prefs-notify =
 minemedia-download = Download
 # Accessible name of the quality dropdown next to the Download button.
 minemedia-quality-button = Choose quality
+# Accessible name of the ✕ next to the Download button.
+minemedia-hide-button = Hide this button
+minemedia-hide-video = Hide on this video
+minemedia-hide-site = Hide on this site
+minemedia-hide-always = Always hide
+minemedia-no-video = There is no video at this page’s address. Open the video’s own page and try again.
 minemedia-queued = Download added. Open Downloads to see progress.
 minemedia-stream-pending = This stream needs the HLS/DASH resolver, which is not ready yet.
 minemedia-failed = Could not start this download.
@@ -139,6 +145,11 @@ minemedia-panel-button =
     .label = Download video & audio
     .tooltiptext = Download video & audio from this page
 minemedia-panel-title = Download video & audio
+# Shown when the user hid the button over the videos of this site.
+minemedia-panel-show-button = Show the Download button on videos again
+minemedia-prefs-button =
+    .label = Show the Download button on videos
+    .description = You can drag it anywhere on the video. The toolbar button works either way.
 minemedia-panel-empty = No video found on this page yet. Play the video, then open this again.
 
 ## MineBrowser updates, read from the project's GitHub releases
@@ -184,6 +195,19 @@ minenewtab-search = Search or enter an address
 minenewtab-downloads = Downloads
 minenewtab-history = History
 minenewtab-settings = Settings
+minenewtab-add-site = Add site
+# $name: name of the site
+minenewtab-edit-site =
+    .title = Edit { $name }
+    .aria-label = Edit { $name }
+minenewtab-editor-add = Add a site
+minenewtab-editor-edit = Edit site
+minenewtab-editor-name = Name
+minenewtab-editor-address = Address
+minenewtab-editor-bad-address = Enter a web address, for example youtube.com
+minenewtab-editor-remove = Remove
+minenewtab-editor-cancel = Cancel
+minenewtab-editor-save = Save
 # $count: number of tabs that are not using memory
 minenewtab-asleep =
     { $count ->

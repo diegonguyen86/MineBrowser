@@ -31,6 +31,7 @@ Preferences.addAll([
   { id: "minebrowser.memory.sleepMinutes", type: "int" },
   { id: "minebrowser.memory.saver", type: "bool" },
   { id: "minebrowser.game.auto", type: "bool" },
+  { id: "minebrowser.media.button", type: "bool" },
 ]);
 
 const whenEnabled = {
@@ -84,6 +85,12 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "mineDownloadsNotify",
   pref: P + "showCompletedNotification",
+  ...whenEnabled,
+});
+
+Preferences.addSetting({
+  id: "mineMediaButton",
+  pref: "minebrowser.media.button",
   ...whenEnabled,
 });
 
@@ -156,6 +163,7 @@ SettingGroupManager.registerGroups({
     headingLevel: 2,
     items: [
       { id: "mineDownloadsEnabled", l10nId: "minedownloads-prefs-enabled" },
+      { id: "mineMediaButton", l10nId: "minemedia-prefs-button" },
       {
         id: "mineDownloadsConnections",
         l10nId: "minedownloads-prefs-connections",

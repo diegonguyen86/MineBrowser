@@ -7,6 +7,16 @@ const MIN_WIDTH = 200;
 const MIN_HEIGHT = 120;
 const HIDE_DELAY_MS = 1500;
 const STATUS_MS = 6000;
+// Space between the bar and the edges of its video, and the width of its list.
+const MARGIN = 12;
+const WRAPPER_WIDTH = 260;
+// The pointer has to move this far before a press becomes a drag.
+const DRAG_PX = 5;
+const PREF_SHOWN = "minebrowser.media.button";
+// Where the bar sits in the free space of the video, in thousandths.
+const PREF_X = "minebrowser.media.buttonX";
+const PREF_Y = "minebrowser.media.buttonY";
+const HIDDEN_PERMISSION = "minemedia-button";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const BAR_STYLE =
@@ -14,7 +24,7 @@ const BAR_STYLE =
   "box-shadow:0 2px 10px rgba(30,24,52,.45);border:1px solid #C9B8F2;";
 const MAIN_STYLE =
   "display:inline-flex;align-items:center;gap:6px;font:600 13px system-ui,sans-serif;" +
-  "padding:7px 12px;border:0;background:#3E3560;color:#FFF7F0;cursor:pointer;";
+  "padding:7px 12px;border:0;background:#3E3560;color:#FFF7F0;cursor:pointer;white-space:nowrap;";
 const QUALITY_STYLE =
   "font:600 13px system-ui,sans-serif;padding:7px 10px;border:0;" +
   "border-inline-start:1px solid #6B6190;background:#4A4282;color:#FFF7F0;cursor:pointer;";
@@ -69,7 +79,20 @@ export class MineMediaChild extends JSWindowActorChild {
   receiveMessage(message) {
     if (message.name === "MineMedia:Scan") {
       this.#scan();
+    } else if (message.name === "MineMedia:ShowButton") {
+      for (const entry of this.#entries.values()) {
+        entry.hiddenUrl = null;
+      }
+      this.#schedule();
+    } else if (message.name === "MineMedia:YouTubeId") {
+      // For the toolbar panel: the largest video is the one being watched.
+      const area = video => video.clientWidth * video.clientHeight;
+      const [video] = [...this.#entries.keys()].sort(
+        (a, b) => area(b) - area(a)
+      );
+      return video ? this.#youTubeId(video) : "";
     }
+    return undefined;
   }
 
   #scan() {
@@ -82,7 +105,17 @@ export class MineMediaChild extends JSWindowActorChild {
   handleEvent(event) {
     if (event.type === "mousemove") {
       this.#pointer = { x: event.clientX, y: event.clientY };
+      // A quick move leaves the bar before the bar hears of it.
+      for (const [video, entry] of this.#entries) {
+        this.#dragMove(event, video, entry);
+      }
       this.#schedule();
+      return;
+    }
+    if (event.type === "mouseup") {
+      for (const entry of this.#entries.values()) {
+        this.#dragEnd(entry);
+      }
       return;
     }
     if (event.type === "DOMContentLoaded") {
@@ -137,8 +170,8 @@ export class MineMediaChild extends JSWindowActorChild {
     }
     const wrapper = doc.createElement("div");
     wrapper.style.cssText =
-      "position:fixed;display:none;pointer-events:auto;z-index:1;width:260px;" +
-      "font:13px system-ui,sans-serif;text-align:end;";
+      "position:fixed;display:none;flex-direction:column;gap:6px;pointer-events:auto;" +
+      `z-index:1;width:${WRAPPER_WIDTH}px;font:13px system-ui,sans-serif;`;
     const bar = doc.createElement("div");
     bar.style.cssText = BAR_STYLE;
     const main = doc.createElement("button");
@@ -170,34 +203,52 @@ export class MineMediaChild extends JSWindowActorChild {
       "aria-label",
       this.#labels.formatValueSync("minemedia-quality-button")
     );
-    bar.append(main, quality);
+    const hide = doc.createElement("button");
+    hide.type = "button";
+    hide.style.cssText = QUALITY_STYLE;
+    hide.textContent = "✕";
+    hide.setAttribute("aria-haspopup", "true");
+    hide.setAttribute(
+      "aria-label",
+      this.#labels.formatValueSync("minemedia-hide-button")
+    );
+    bar.append(main, quality, hide);
     const menu = doc.createElement("div");
     menu.setAttribute("role", "group");
     menu.style.cssText =
-      "display:none;margin-top:6px;padding:6px;border-radius:14px;background:#FFF7F0;" +
+      "display:none;padding:6px;border-radius:14px;background:#FFF7F0;" +
       "box-shadow:0 6px 24px rgba(30,24,52,.35);text-align:start;";
     const status = doc.createElement("div");
     status.setAttribute("role", "status");
     status.style.cssText =
-      "display:none;margin-top:6px;padding:6px 10px;border-radius:10px;background:#3E3560;" +
+      "display:none;padding:6px 10px;border-radius:10px;background:#3E3560;" +
       "color:#FFF7F0;text-align:start;";
     wrapper.append(bar, menu, status);
     this.#content.root.append(wrapper);
     const entry = {
       wrapper,
+      bar,
       main,
       mainLabel,
       quality,
+      hide,
       menu,
       status,
       url: null,
       width: 0,
       encrypted: false,
+      youTubeId: "",
       hoverUntil: 0,
       statusUntil: 0,
       // {key, state: "pending"|"done", choices, status, message}
       probe: null,
       wantStart: false,
+      // The source for which the user hid the bar.
+      hiddenUrl: null,
+      // {x, y, left, top, moved} while the bar is pressed
+      drag: null,
+      // The click that ends a drag is not a click on a button.
+      ignoreClick: false,
     };
     this.#entries.set(video, entry);
     this.#resize.observe(video);
@@ -216,6 +267,18 @@ export class MineMediaChild extends JSWindowActorChild {
         this.#onQuality(entry);
       }
     });
+    hide.addEventListener("click", event => {
+      if (this.#acceptClick(event, video, entry)) {
+        this.#onHide(entry);
+      }
+    });
+    bar.addEventListener("pointerdown", event => this.#dragStart(event, entry));
+    bar.addEventListener("pointermove", event =>
+      this.#dragMove(event, video, entry)
+    );
+    for (const type of ["pointerup", "pointercancel"]) {
+      bar.addEventListener(type, () => this.#dragEnd(entry));
+    }
     wrapper.addEventListener("mouseenter", () => {
       entry.hoverUntil = Infinity;
     });
@@ -235,7 +298,170 @@ export class MineMediaChild extends JSWindowActorChild {
     }
     event.preventDefault();
     event.stopPropagation();
+    if (entry.ignoreClick) {
+      entry.ignoreClick = false;
+      return false;
+    }
     return true;
+  }
+
+  #dragStart(event, entry) {
+    entry.ignoreClick = false;
+    if (!event.isTrusted || event.button !== 0) {
+      return;
+    }
+    const { left, top } = entry.bar.getBoundingClientRect();
+    entry.drag = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left,
+      top,
+      moved: false,
+    };
+  }
+
+  #dragMove(event, video, entry) {
+    const { drag } = entry;
+    if (!drag) {
+      return;
+    }
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.hypot(dx, dy) < DRAG_PX) {
+        return;
+      }
+      drag.moved = true;
+      // Only now: a captured pointer would take the click from the buttons.
+      entry.bar.setPointerCapture(drag.pointerId);
+      this.#closeMenu(entry);
+    }
+    const area = this.#freeArea(video, entry);
+    const part = (start, size) =>
+      size > 0 ? Math.min(1, Math.max(0, start / size)) : 0;
+    drag.at = {
+      x: part(drag.left + dx - area.left, area.width),
+      y: part(drag.top + dy - area.top, area.height),
+    };
+    this.#schedule();
+  }
+
+  #dragEnd(entry) {
+    const { drag } = entry;
+    entry.drag = null;
+    if (drag?.at) {
+      entry.ignoreClick = true;
+      // Shown there until the new place comes back from the parent process.
+      entry.at = drag.at;
+      this.sendAsyncMessage("MineMedia:MoveButton", drag.at);
+      this.#schedule();
+    }
+  }
+
+  /**
+   * Where the bar's top left corner can be.
+   *
+   * @param {HTMLVideoElement} video
+   * @param {object} entry
+   */
+  #freeArea(video, entry) {
+    const rect = video.getBoundingClientRect();
+    const bar = entry.bar.getBoundingClientRect();
+    return {
+      left: rect.left + MARGIN,
+      top: rect.top + MARGIN,
+      width: rect.width - 2 * MARGIN - bar.width,
+      height: rect.height - 2 * MARGIN - bar.height,
+      bar,
+    };
+  }
+
+  /**
+   * Puts the bar where the user left it, with its list on the roomier side.
+   *
+   * @param {HTMLVideoElement} video
+   * @param {object} entry
+   * @param {number} viewWidth
+   */
+  #place(video, entry, viewWidth) {
+    const at = entry.drag?.at ??
+      entry.at ?? {
+        x: Services.prefs.getIntPref(PREF_X, 1000) / 1000,
+        y: Services.prefs.getIntPref(PREF_Y, 0) / 1000,
+      };
+    const { style } = entry.wrapper;
+    const atEnd = at.x >= 0.5;
+    const atBottom = at.y > 0.5;
+    entry.bar.style.alignSelf = atEnd ? "flex-end" : "flex-start";
+    style.flexDirection = atBottom ? "column-reverse" : "column";
+    const { left, top, width, height, bar } = this.#freeArea(video, entry);
+    const barLeft = left + at.x * width;
+    const barTop = top + at.y * Math.max(0, height);
+    const wrapperLeft = atEnd ? barLeft + bar.width - WRAPPER_WIDTH : barLeft;
+    const wrapperTop = atBottom
+      ? barTop + bar.height - entry.wrapper.getBoundingClientRect().height
+      : barTop;
+    style.left = `${Math.max(8, Math.min(wrapperLeft, viewWidth - WRAPPER_WIDTH - MARGIN))}px`;
+    style.top = `${Math.max(8, wrapperTop)}px`;
+  }
+
+  /** The user does not want the bar on this site, or anywhere. */
+  #isHidden() {
+    return (
+      !Services.prefs.getBoolPref(PREF_SHOWN, true) ||
+      Services.perms.testPermissionFromPrincipal(
+        this.document.nodePrincipal,
+        HIDDEN_PERMISSION
+      ) === Services.perms.DENY_ACTION
+    );
+  }
+
+  #onHide(entry) {
+    if (entry.menu.dataset.kind === "hide") {
+      this.#closeMenu(entry);
+      return;
+    }
+    this.#setStatus(entry, "");
+    this.#openMenu(
+      entry,
+      "hide",
+      ["video", "site", "always"].map(where => ({
+        text: this.#labels.formatValueSync(`minemedia-hide-${where}`),
+        run: () => this.#hide(entry, where),
+      }))
+    );
+  }
+
+  #hide(entry, where) {
+    this.#closeMenu(entry);
+    entry.hiddenUrl = entry.url;
+    if (where !== "video") {
+      this.sendAsyncMessage("MineMedia:HideButton", { where });
+    }
+    this.#schedule();
+  }
+
+  /**
+   * YouTube plays videos away from their own page: in the mini player and in
+   * the previews of a list. Only the player knows which video it is; links
+   * around it lead to other videos.
+   *
+   * @param {HTMLVideoElement} video
+   * @returns {string} the video's id, or ""
+   */
+  #youTubeId(video) {
+    const { hostname } = this.contentWindow.location;
+    if (!/(^|\.)youtube\.com$/.test(hostname)) {
+      return "";
+    }
+    try {
+      const player = video.closest(".html5-video-player");
+      const id = Cu.waiveXrays(player).getVideoData().video_id;
+      return typeof id === "string" && /^[\w-]{11}$/.test(id) ? id : "";
+    } catch {
+      return "";
+    }
   }
 
   /**
@@ -244,7 +470,7 @@ export class MineMediaChild extends JSWindowActorChild {
    * @param {object} entry
    */
   #probeKey(entry) {
-    return `${this.document.documentURI}\n${entry.url ?? ""}`;
+    return `${this.document.documentURI}\n${entry.url ?? ""}\n${entry.youTubeId}`;
   }
 
   #mediaUrl(entry) {
@@ -275,6 +501,7 @@ export class MineMediaChild extends JSWindowActorChild {
     try {
       result = await this.sendQuery("MineMedia:Probe", {
         url: this.#mediaUrl(entry),
+        youTubeId: entry.youTubeId,
       });
     } catch {}
     if (entry.probe !== probe || !entry.wrapper.isConnected) {
@@ -382,7 +609,7 @@ export class MineMediaChild extends JSWindowActorChild {
   }
 
   #onQuality(entry) {
-    if (entry.menu.style.display !== "none") {
+    if (entry.menu.dataset.kind === "quality") {
       this.#closeMenu(entry);
       return;
     }
@@ -401,24 +628,36 @@ export class MineMediaChild extends JSWindowActorChild {
       return;
     }
     this.#setStatus(entry, "");
-    this.#openMenu(entry, probe.choices);
+    this.#openMenu(
+      entry,
+      "quality",
+      probe.choices.map(choice => ({
+        text: this.#choiceLabel(choice),
+        note: formatSize(choice.size),
+        run: () => this.#start(entry, choice.id),
+      }))
+    );
   }
 
-  #openMenu(entry, choices) {
+  /**
+   * @param {object} entry
+   * @param {string} kind "quality" or "hide"
+   * @param {Array<{text: string, note: string, run: Function}>} items
+   */
+  #openMenu(entry, kind, items) {
     const doc = this.document;
-    entry.menu.replaceChildren();
-    for (const choice of choices) {
+    this.#closeMenu(entry);
+    for (const { text, note, run } of items) {
       const item = doc.createElement("button");
       item.type = "button";
       item.style.cssText = ITEM_STYLE;
       const name = doc.createElement("span");
-      name.textContent = this.#choiceLabel(choice);
+      name.textContent = text;
       item.append(name);
-      const size = formatSize(choice.size);
-      if (size) {
+      if (note) {
         const small = doc.createElement("span");
         small.style.cssText = "color:#6B6190;white-space:nowrap;";
-        small.textContent = size;
+        small.textContent = note;
         item.append(small);
       }
       item.addEventListener("mouseenter", () => {
@@ -433,19 +672,23 @@ export class MineMediaChild extends JSWindowActorChild {
         }
         event.preventDefault();
         event.stopPropagation();
-        this.#start(entry, choice.id);
+        run();
       });
       entry.menu.append(item);
     }
     entry.menu.style.display = "block";
-    entry.quality.setAttribute("aria-expanded", "true");
+    entry.menu.dataset.kind = kind;
+    entry.quality.setAttribute("aria-expanded", String(kind === "quality"));
+    entry.hide.setAttribute("aria-expanded", String(kind === "hide"));
     this.#schedule();
   }
 
   #closeMenu(entry) {
     entry.menu.style.display = "none";
     entry.menu.replaceChildren();
+    delete entry.menu.dataset.kind;
     entry.quality.setAttribute("aria-expanded", "false");
+    entry.hide.setAttribute("aria-expanded", "false");
   }
 
   async #start(entry, choiceId) {
@@ -500,6 +743,7 @@ export class MineMediaChild extends JSWindowActorChild {
     const root = this.document.documentElement;
     const viewWidth = win.innerWidth || root?.clientWidth || Infinity;
     const viewHeight = win.innerHeight || root?.clientHeight || Infinity;
+    const hidden = this.#isHidden();
     for (const [video, entry] of this.#entries) {
       if (!video.isConnected) {
         entry.wrapper.remove();
@@ -540,14 +784,16 @@ export class MineMediaChild extends JSWindowActorChild {
       // video or the bar, or while a list or a message is open.
       const visible =
         onScreen &&
-        (entry.hoverUntil > now ||
+        !hidden &&
+        entry.hiddenUrl !== url &&
+        (entry.drag ||
+          entry.hoverUntil > now ||
           entry.statusUntil > now ||
           entry.wantStart ||
           entry.menu.style.display !== "none");
-      entry.wrapper.style.display = visible ? "block" : "none";
+      entry.wrapper.style.display = visible ? "flex" : "none";
       if (visible) {
-        entry.wrapper.style.left = `${Math.max(8, Math.min(rect.right - 272, viewWidth - 272))}px`;
-        entry.wrapper.style.top = `${Math.max(8, rect.top + 12)}px`;
+        this.#place(video, entry, viewWidth);
       }
       if (supported && !this.#reported) {
         this.#reported = true;
@@ -578,6 +824,7 @@ export class MineMediaChild extends JSWindowActorChild {
         }
       }
       if (visible) {
+        entry.youTubeId = this.#youTubeId(video);
         this.#ensureProbe(entry);
       }
     }
@@ -594,6 +841,7 @@ export class MineMediaChild extends JSWindowActorChild {
     win[method]("scroll", this, { capture: true, passive: true });
     win[method]("resize", this, { passive: true });
     win[method]("mousemove", this, { capture: true, passive: true });
+    win[method]("mouseup", this, { capture: true, passive: true });
   }
 
   /** Test-only view of the controls, which page code cannot reach. */
@@ -605,12 +853,14 @@ export class MineMediaChild extends JSWindowActorChild {
     return [...this.#entries.values()].map(e => ({
       main: center(e.main),
       qualityAt: center(e.quality),
+      hideAt: center(e.hide),
       visible: e.wrapper.style.display !== "none",
       label: e.mainLabel.textContent,
       quality: e.quality.textContent,
       menu: [...e.menu.children].map(c =>
         [...c.children].map(n => n.textContent).join(" | ")
       ),
+      items: [...e.menu.children].map(center),
       status: e.status.style.display === "none" ? "" : e.status.textContent,
       url: e.url,
     }));
@@ -632,6 +882,9 @@ export class MineMediaChild extends JSWindowActorChild {
     }
     if (what === "quality") {
       return this.#onQuality(entry);
+    }
+    if (what === "hide") {
+      return this.#onHide(entry);
     }
     return this.#start(entry, what);
   }

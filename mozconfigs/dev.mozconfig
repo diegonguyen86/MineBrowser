@@ -3,3 +3,6 @@ ac_add_options --enable-application=browser
 ac_add_options --enable-artifact-builds
 ac_add_options --with-branding=browser/branding/minebrowser
 mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-dev
+# Đóng gói kèm tiếng Việt (mach package-multi-locale) cần RecursiveMake.
+ac_add_options --build-backends=FasterMake,RecursiveMake
+ac_add_options --with-l10n-base=D:/mozbuild/l10n

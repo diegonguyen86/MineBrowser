@@ -179,7 +179,11 @@ class Panel {
     list.className = "minedownloads-list minemedia-list";
     const body = doc.createXULElement("vbox");
     body.className = "panel-subview-body";
-    body.append(page, list, status);
+    const show = doc.createElement("button");
+    show.className = "minemedia-show-button subviewbutton";
+    show.hidden = true;
+    doc.l10n.setAttributes(show, "minemedia-panel-show-button");
+    body.append(page, list, status, show);
     view.append(header, body);
     doc.getElementById("appMenu-viewCache").appendChild(view);
     return view;
@@ -202,6 +206,12 @@ class Panel {
     list.replaceChildren();
     status.hidden = false;
     const actor = mediaActor(browser);
+    const showButton = view.querySelector(".minemedia-show-button");
+    showButton.hidden = !actor?.hasMedia() || !actor.buttonHidden;
+    showButton.onclick = () => {
+      actor.showButton();
+      showButton.hidden = true;
+    };
     if (!actor?.hasMedia()) {
       doc.l10n.setAttributes(status, "minemedia-panel-empty");
       view.dataset.state = "empty";

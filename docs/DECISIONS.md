@@ -17,6 +17,13 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-018 — Tiếng Việt đóng gói sẵn, nút tải video kéo và ẩn được (2026-12-30)
+- Bản dịch lấy từ mozilla-l10n/firefox-l10n đúng revision trong `l10n-changesets.json` (fetch.ps1), chuỗi của MineBrowser chép vào cạnh đó (apply.ps1), đóng gói bằng `mach package-multi-locale --locales en-US vi`. Không dùng langpack .xpi: gói đó mang tên Firefox và đã ký nên không sửa được.
+- `intl.locale.requested` mặc định là `vi`. Bản build không có tiếng Việt (mochitest) tự dùng en-US.
+- Artifact build cần `--build-backends=FasterMake,RecursiveMake` mới đóng gói được nhiều ngôn ngữ.
+- YouTube phát video ngoài trang của nó (trình phát thu nhỏ, xem trước): lấy mã video từ `getVideoData()` của trình phát. Đường dẫn quanh trình phát là video gợi ý, không dùng được. Tiến trình cha kiểm lại mã và tự ghép địa chỉ.
+- Vị trí nút lưu theo phần nghìn khoảng trống của video (`minebrowser.media.buttonX/Y`); ẩn theo trang lưu bằng quyền `minemedia-button`.
+
 ## D-017 — Nhường máy cho game bằng cách trả RAM (2026-12-30)
 - Bối cảnh: người dùng muốn trình duyệt tự hạ RAM để nhường cho game, cả game cài trên máy lẫn game web. Không đụng cài đặt đồ hoạ của Windows.
 - Quyết định: MineGame.sys.mjs hỏi Windows mỗi 5 giây (SHQueryUserNotificationState và cửa sổ đang ở trước, qua js-ctypes). Hai lần liền thấy chương trình khác toàn màn hình thì cho thẻ không dùng ngủ, dọn cache, hạ ưu tiên CPU và bộ nhớ của mọi tiến trình, trả working set. Hết game thì đặt lại.

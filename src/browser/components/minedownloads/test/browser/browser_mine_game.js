@@ -86,20 +86,22 @@ add_task(async function test_windows_calls() {
   Assert.greater(state.value, 0, "with the state of the screen");
   is(typeof api.otherProgramIsFullScreen(), "boolean", "which is understood");
 
-  const { pid } = (await ChromeUtils.requestProcInfo()).children.find(
-    child => child.type !== "gpu"
-  );
-  const priority = () => {
+  const priority = pid => {
     const process = api.openProcess(0x400, 0, pid);
-    const value = api.getPriority(process);
+    const value = process.isNull() ? 0 : api.getPriority(process);
     api.closeHandle(process);
     return value;
   };
-  const before = priority();
+  // Gecko gives background processes a priority of its own; those stay as
+  // they are.
+  const NORMAL = 0x20;
+  const { pid } = (await ChromeUtils.requestProcInfo()).children.find(
+    child => priority(child.pid) === NORMAL
+  );
   api.setProcess(pid, true);
-  is(priority(), 0x4000, "process has a lower priority");
+  is(priority(pid), 0x4000, "process has a lower priority");
   api.setProcess(pid, false);
-  is(priority(), before, "and its normal one again");
+  is(priority(pid), NORMAL, "and its normal one again");
 });
 
 async function playFullScreen(tab, inFrame) {
