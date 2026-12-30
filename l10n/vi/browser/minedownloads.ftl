@@ -183,7 +183,7 @@ minememory-prefs-header =
     .label = Bộ nhớ
 minememory-prefs-sleep =
     .label = Cho thẻ không dùng đi ngủ
-    .description = Thẻ ngủ gần như không tốn RAM và tải lại khi bạn mở. Thẻ đã ghim, thẻ đang phát âm thanh và thẻ có chữ bạn đang gõ luôn thức.
+    .description = Thẻ ngủ gần như không tốn RAM và tải lại khi bạn mở. Thẻ đã ghim, thẻ đang phát âm thanh, thẻ có chữ bạn đang gõ và trang được phép gửi thông báo luôn thức.
 minememory-prefs-sleep-never =
     .label = Không bao giờ
 # $value: minutes without opening the tab
@@ -192,3 +192,6 @@ minememory-prefs-sleep-option =
 minememory-prefs-saver =
     .label = Siêu tiết kiệm
     .description = Thẻ ngủ sau 2 phút, các thẻ cùng một trang dùng chung tiến trình. Hợp với máy ít RAM; quay lại thẻ cũ sẽ chờ lâu hơn một chút.
+minememory-prefs-game =
+    .label = Nhường máy cho game
+    .description = Khi game hay chương trình khác chạy toàn màn hình, thẻ không dùng sẽ ngủ và MineBrowser trả bộ nhớ lại cho Windows. Cuộc gọi và nhạc vẫn chạy tiếp.

@@ -17,6 +17,14 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-017 — Nhường máy cho game bằng cách trả RAM (2026-12-30)
+- Bối cảnh: người dùng muốn trình duyệt tự hạ RAM để nhường cho game, cả game cài trên máy lẫn game web. Không đụng cài đặt đồ hoạ của Windows.
+- Quyết định: MineGame.sys.mjs hỏi Windows mỗi 5 giây (SHQueryUserNotificationState và cửa sổ đang ở trước, qua js-ctypes). Hai lần liền thấy chương trình khác toàn màn hình thì cho thẻ không dùng ngủ, dọn cache, hạ ưu tiên CPU và bộ nhớ của mọi tiến trình, trả working set. Hết game thì đặt lại.
+- Game web: actor MineGame nghe `fullscreenchange`; có canvas mà không có video thì coi là game, giữ thẻ đó thức và cho thẻ khác ngủ.
+- Trang được phép gửi thông báo luôn thức để không lỡ tin nhắn.
+- Hàm Windows trả HRESULT phải khai báo int32_t: ctypes.long trả về đối tượng, so với 0 luôn sai. Test gọi hàm thật để giữ điều này.
+- Kết quả: bench/results/2026-12-30-game.md.
+
 ## D-016 — Giữ Gecko, giảm RAM bằng thẻ ngủ và trang thẻ mới riêng (2026-12-29)
 - Bối cảnh: người dùng thấy trình duyệt nặng, từng cân nhắc viết lại bằng Rust. Quyết định giữ Gecko; Fission (tách tiến trình theo trang) luôn bật vì là lớp bảo mật.
 - Quyết định: MineMemory.sys.mjs cho thẻ không xem trong `minebrowser.memory.sleepMinutes` phút đi ngủ, dùng luật loại trừ của TabUnloader, thêm: thẻ ghim, thẻ có chữ đang gõ, trang hỏi trước khi đóng. Rời máy 5 phút thì dọn cache mọi tiến trình.

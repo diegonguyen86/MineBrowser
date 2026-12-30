@@ -78,6 +78,8 @@ class Memory {
   #timer = null;
   #sleeping = false;
   #trimAtPause = false;
+  // Browser to the site of a game that was played in it.
+  #awake = new WeakMap();
   #normalPrefs = null;
 
   browserFirstWindowReady() {
@@ -127,6 +129,15 @@ class Memory {
       }
       this.#normalPrefs = null;
     }
+  }
+
+  /**
+   * Keeps a tab awake for as long as it shows its current site.
+   *
+   * @param {Browser} browser
+   */
+  keepAwake(browser) {
+    this.#awake.set(browser, browser.currentURI.prePath);
   }
 
   /** Asks every process to drop caches and collect garbage. */
@@ -187,6 +198,12 @@ class Memory {
       tab.hasAttribute("busy") ||
       // The other half of a split view is visible without being selected.
       browser.browsingContext?.isActive ||
+      this.#awake.get(browser) === browser.currentURI.prePath ||
+      // The user asked this site for messages, which a sleeping tab misses.
+      Services.perms.testPermissionFromPrincipal(
+        browser.contentPrincipal,
+        "desktop-notification"
+      ) === Services.perms.ALLOW_ACTION ||
       !/^https?:/.test(browser.currentURI.spec)
     ) {
       return false;

@@ -70,6 +70,8 @@ pref("browser.sessionstore.interval", 60000);   // ms
 // Thẻ không xem trong N phút thì ngủ (MineMemory.sys.mjs); 0 = không bao giờ.
 pref("minebrowser.memory.sleepMinutes", 15);
 pref("minebrowser.memory.saver", false);
+// Give memory and CPU time to a full screen game (MineGame.sys.mjs).
+pref("minebrowser.game.auto", true);
 pref("dom.ipc.processPrelaunch.fission.number", 1);
 
 // --- Giao diện ---
@@ -108,6 +110,6 @@ pref("minebrowser.torrent.enabled", false);
 // --- Phiên bản và cập nhật (MineUpdater.sys.mjs) ---
 // Phiên bản Firefox + số lần phát hành của MineBrowser. Tăng số này trước khi
 // chạy scripts\release.ps1; tag trên GitHub là "v" + số này.
-pref("minebrowser.version", "153.8.0.2");
+pref("minebrowser.version", "153.8.0.3");
 pref("minebrowser.update.auto", true);
 pref("minebrowser.update.url", "https://api.github.com/repos/diegonguyen86/MineBrowser/releases/latest");

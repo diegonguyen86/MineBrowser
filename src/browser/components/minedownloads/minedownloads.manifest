@@ -12,3 +12,5 @@ category browser-first-window-ready moz-src:///browser/components/minedownloads/
 category browser-quit-application-granted moz-src:///browser/components/minedownloads/MineUpdater.sys.mjs MineUpdater.browserQuitApplicationGranted
 category browser-first-window-ready moz-src:///browser/components/minedownloads/MineMemory.sys.mjs MineMemory.browserFirstWindowReady
 category browser-quit-application-granted moz-src:///browser/components/minedownloads/MineMemory.sys.mjs MineMemory.browserQuitApplicationGranted
+category browser-first-window-ready moz-src:///browser/components/minedownloads/MineGame.sys.mjs MineGame.browserFirstWindowReady
+category browser-quit-application-granted moz-src:///browser/components/minedownloads/MineGame.sys.mjs MineGame.browserQuitApplicationGranted

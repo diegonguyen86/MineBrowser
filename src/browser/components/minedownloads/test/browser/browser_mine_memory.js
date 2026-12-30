@@ -123,6 +123,20 @@ add_task(async function test_untyped_fields_do_not_keep_tabs_awake() {
   BrowserTestUtils.removeTab(current);
 });
 
+add_task(async function test_sites_with_notifications_stay_awake() {
+  await SpecialPowers.pushPermissions([
+    { type: "desktop-notification", allow: true, context: PAGE },
+  ]);
+  const tab = await open();
+  const current = await open();
+  await inBackground(tab);
+  await MineMemory.sleepIdleTabs(NOW);
+  ok(!isAsleep(tab), "a site that may send notifications stays awake");
+  BrowserTestUtils.removeTab(tab);
+  BrowserTestUtils.removeTab(current);
+  await SpecialPowers.popPermissions();
+});
+
 add_task(async function test_memory_is_given_back_at_a_pause() {
   let trims = 0;
   const count = () => trims++;
@@ -170,6 +184,8 @@ add_task(async function test_settings() {
         );
       const sleep = await get("mineMemorySleep");
       const saver = await get("mineMemorySaver");
+      const game = await get("mineGameAuto");
+      ok(game.checked, "stepping aside for games is on");
       is(sleep.value, "15", "shows the current time");
       saver.click();
       await BrowserTestUtils.waitForCondition(

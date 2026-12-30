@@ -26,6 +26,7 @@ Agent cập nhật file này sau mỗi task (xem `docs/07-quy-trinh-tu-chay.md`)
 | T3.0 | Thiết kế shell và component UI | done | pending-local | docs/08 + docs/09 + design wireframe; code shell thuộc T3.1 |
 | T3.1 | Browser shell tối giản — pha 1 | partial | | shell CSS/module + test PASS; chưa kiểm 10 tab/phím tắt; cần người dùng mở bản build để kiểm tra cảm quan |
 | T3.3 | Giao diện Bé Thuyền + thẻ ngủ tiết kiệm RAM | done | | theme.css, shell.css, newtab.*, MineMemory.sys.mjs, patch 0104/0105 (D-016); mochitest PASS |
+| T3.4 | Tự nhường RAM cho game | done | | MineGame*.sys.mjs (D-017); mochitest, xpcshell PASS; đo với cửa sổ toàn màn hình giả, chưa đo FPS game thật |
 | T3.2 | Extension compatibility baseline | partial | | smoke test MV2/MV3 (background + storage) PASS; chưa test popup/content script/options/sidebar/theme |
 | T4.1 | Network sniffer | partial | | response observer + registry theo tab + test PASS; chưa đo ảnh hưởng benchmark (<1%) |
 | T4.2 | Actors + nút "Tải video" | partial | | nút trên mọi video không DRM + menu chất lượng; yt-dlp (D-012) cho YouTube/MSE, MP4 trực tiếp qua aria2; mochitest 120/120; chưa thử tay trên site thật |

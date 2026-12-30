@@ -197,7 +197,7 @@ minememory-prefs-header =
     .label = Memory
 minememory-prefs-sleep =
     .label = Put unused tabs to sleep
-    .description = A sleeping tab uses almost no memory and loads again when you open it. Pinned tabs, tabs playing sound and tabs with text you typed stay awake.
+    .description = A sleeping tab uses almost no memory and loads again when you open it. Pinned tabs, tabs playing sound, tabs with text you typed and sites that may send you notifications stay awake.
 minememory-prefs-sleep-never =
     .label = Never
 # $value: minutes without opening the tab
@@ -206,3 +206,6 @@ minememory-prefs-sleep-option =
 minememory-prefs-saver =
     .label = Super saver
     .description = Tabs sleep after 2 minutes, and tabs of the same site share one process. Best for computers with little memory; going back to a tab takes a little longer.
+minememory-prefs-game =
+    .label = Step aside for games
+    .description = When a game or another program is full screen, unused tabs sleep and MineBrowser hands its memory back to Windows. Voice calls and music keep going.

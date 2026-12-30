@@ -30,6 +30,7 @@ Preferences.addAll([
   { id: "minebrowser.update.auto", type: "bool" },
   { id: "minebrowser.memory.sleepMinutes", type: "int" },
   { id: "minebrowser.memory.saver", type: "bool" },
+  { id: "minebrowser.game.auto", type: "bool" },
 ]);
 
 const whenEnabled = {
@@ -101,6 +102,10 @@ Preferences.addSetting({
   pref: "minebrowser.memory.saver",
 });
 Preferences.addSetting({
+  id: "mineGameAuto",
+  pref: "minebrowser.game.auto",
+});
+Preferences.addSetting({
   id: "mineMemorySleep",
   pref: "minebrowser.memory.sleepMinutes",
   deps: ["mineMemorySaver"],
@@ -131,6 +136,7 @@ SettingGroupManager.registerGroups({
         ],
       },
       { id: "mineMemorySaver", l10nId: "minememory-prefs-saver" },
+      { id: "mineGameAuto", l10nId: "minememory-prefs-game" },
     ],
   },
   mineUpdates: {

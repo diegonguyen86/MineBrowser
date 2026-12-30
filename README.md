@@ -18,6 +18,7 @@ Tải `MineBrowser-Setup-….exe` ở [bản phát hành mới nhất](https://g
 - **Bắt luồng HLS/DASH** mà trang đang phát, khi yt-dlp không biết trang đó.
 - **Tải tệp đa luồng** bằng [aria2](https://github.com/aria2/aria2): tạm dừng, tải tiếp, kể cả sau khi mở lại trình duyệt.
 - **Nhẹ RAM:** thẻ không xem trong 15 phút tự ngủ và tải lại khi mở. Thẻ đã ghim, đang phát tiếng hoặc có chữ đang gõ thì luôn thức. Đổi thời gian hoặc bật **Super saver** ở Settings → Tabs and browsing → Memory.
+- **Nhường máy cho game:** khi có game chạy toàn màn hình, thẻ không dùng đi ngủ và RAM được trả lại cho Windows ([số đo](bench/results/2026-12-30-game.md)). Thẻ có game web thì luôn thức.
 - Trang thẻ mới riêng, không quảng cáo, không tin tức.
 - Tắt sẵn telemetry và một số tính năng thừa. Vẫn cài được tiện ích của Firefox.
 

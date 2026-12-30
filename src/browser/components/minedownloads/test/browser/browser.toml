@@ -11,6 +11,8 @@ support-files = ["file_media_candidate.html"]
 
 ["browser_webextensions_compat.js"]
 
+["browser_mine_game.js"]
+
 ["browser_mine_media_sniffer.js"]
 
 ["browser_mine_media_button.js"]
