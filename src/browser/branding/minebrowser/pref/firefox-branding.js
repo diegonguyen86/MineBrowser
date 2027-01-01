@@ -117,6 +117,6 @@ pref("minebrowser.torrent.enabled", false);
 // --- Phiên bản và cập nhật (MineUpdater.sys.mjs) ---
 // Phiên bản Firefox + số lần phát hành của MineBrowser. Tăng số này trước khi
 // chạy scripts\release.ps1; tag trên GitHub là "v" + số này.
-pref("minebrowser.version", "153.8.0.6");
+pref("minebrowser.version", "153.8.0.7");
 pref("minebrowser.update.auto", true);
 pref("minebrowser.update.url", "https://api.github.com/repos/diegonguyen86/MineBrowser/releases/latest");

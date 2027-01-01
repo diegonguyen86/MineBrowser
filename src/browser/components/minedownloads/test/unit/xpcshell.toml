@@ -10,3 +10,5 @@ firefox-appdir = "browser"
 ["test_ytdlp.js"]
 
 ["test_updater.js"]
+
+["test_meta_video.js"]

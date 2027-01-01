@@ -40,3 +40,4 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T4.3] yt-dlp cần ffmpeg (ghép hình + tiếng, MP3) và JS runtime deno/node (YouTube); hiện dùng bản trên PATH của máy dev. Bản phát hành công khai chưa kèm hai thứ này, chỉ ghi rõ trong ghi chú phát hành. — cao.
 - [T4.2] YouTube đổi cơ chế thường xuyên: cần cơ chế cập nhật yt-dlp (chưa làm; tạm thời thay file trong third_party + SHA2-256SUMS). Tải video từ YouTube trái điều khoản dịch vụ của YouTube. — trung bình.
 - [T4.2] Mochitest không chạy được yt-dlp với httpd.js qua proxy test (kết nối bị reset) → test menu dùng stub, test tải thật dùng trang `file://`. — thấp.
+- [T4.5] Story Facebook và Instagram chưa thử trên trang thật vì cần đăng nhập; cách lấy video mới thử với video Facebook công khai (ép yt-dlp báo lỗi). Facebook đổi tham số `efg` hoặc dữ liệu React thì hỏng. — trung bình.

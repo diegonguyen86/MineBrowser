@@ -340,6 +340,7 @@ export const YtDlp = {
    * @param {string} [job.proxy]
    * @param {string} [job.cookiesFile]
    * @param {string} [job.referrer]
+   * @param {string} [job.infoFile] read the formats from here, not from url
    * @param {(event: object) => void} onEvent parsed output lines
    * @returns {Promise<object>} the process (has kill() and wait())
    */
@@ -374,7 +375,11 @@ export const YtDlp = {
     } else {
       args.push("--merge-output-format", "mp4");
     }
-    args.push("--", job.url);
+    if (job.infoFile) {
+      args.push("--load-info-json", job.infoFile);
+    } else {
+      args.push("--", job.url);
+    }
     const proc = await lazy.Subprocess.call({
       command: this.binaryPath(),
       arguments: args,

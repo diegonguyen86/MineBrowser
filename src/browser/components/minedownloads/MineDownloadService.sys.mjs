@@ -470,6 +470,7 @@ class Service {
    * @param {object} request.choice one of probeVideo()'s choices
    * @param {string} [request.title]
    * @param {string} [request.referrer] page that played a captured stream
+   * @param {object} [request.info] formats the browser found by itself
    * @param {object} [request.originAttributes]
    * @returns {Promise<string>} item id
    */
@@ -478,6 +479,7 @@ class Service {
     choice,
     title,
     referrer = "",
+    info = null,
     originAttributes = {},
   }) {
     await this.init();
@@ -507,6 +509,7 @@ class Service {
       category,
       mime: choice.audioOnly ? "audio/mpeg" : "video/mp4",
       selector: choice.selector,
+      info,
       audioOnly: !!choice.audioOnly,
       quality,
       totalBytes: choice.size > 0 ? choice.size : -1,
@@ -561,7 +564,13 @@ class Service {
       try {
         await IOUtils.setWindowsAttributes(item.tempDir, { hidden: true });
       } catch {}
-      cookiesFile = await this.#writeCookies(item.url, item.originAttributes);
+      let infoFile = "";
+      if (item.info) {
+        infoFile = PathUtils.join(item.tempDir, "info.json");
+        await IOUtils.writeJSON(infoFile, item.info);
+      } else {
+        cookiesFile = await this.#writeCookies(item.url, item.originAttributes);
+      }
       job.proc = await YtDlp.start(
         {
           url: item.url,
@@ -574,6 +583,7 @@ class Service {
           proxy,
           cookiesFile,
           referrer: item.referrer,
+          infoFile,
         },
         event => this.#onVideoEvent(item, job, event)
       );

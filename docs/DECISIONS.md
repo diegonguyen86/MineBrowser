@@ -17,6 +17,12 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-020 — Tải story và video bảng tin Facebook/Instagram (2027-01-01)
+- Bối cảnh: yt-dlp báo "Unsupported URL" với `/stories/`; bảng tin không có địa chỉ riêng cho từng video. Trình phát tải từng đoạn của hai tệp (hình, tiếng), nên phần bắt luồng HLS/DASH không nhận ra.
+- Thực tế: mỗi yêu cầu tới fbcdn.net có tham số `efg` ghi mã video, loại luồng, thời lượng; bỏ `bytestart`/`byteend` thì được cả tệp.
+- Quyết định: MineMetaVideo.sys.mjs gom các đoạn theo mã video, yt-dlp tải và ghép qua `--load-info-json`. Video đang xem nhận ra bằng mã trong dữ liệu React quanh thẻ `<video>`. Không có mã thì chỉ chọn khi đúng một video khớp thời lượng; không chắc thì báo lỗi, vì trang tải trước cả video kế tiếp và lưu nhầm còn tệ hơn.
+- Trang chỉ giúp chọn giữa các địa chỉ trình duyệt đã tự thấy, không đưa địa chỉ vào được. Chỉ có "chất lượng tốt nhất" trong các mức trình phát đã tải.
+
 ## D-019 — Cửa sổ không viền, kéo thả ở thẻ mới (2027-01-01)
 - Giao diện bo tròn của Gecko (`browser.nova.enabled`) chừa 4 px quanh thanh công cụ và trang, nên góc màn hình không bấm trúng nút đóng. shell.css bỏ lề này; giữ biến `--chrome-window-gap` vì thanh bên còn dùng.
 - shell.css nạp lúc `browser-window-domcontentloaded`, trước khi vẽ, để cửa sổ không giật khi mở.

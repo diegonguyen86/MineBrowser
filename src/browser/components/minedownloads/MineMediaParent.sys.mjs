@@ -4,10 +4,23 @@
 
 import { MineMediaRegistry } from "moz-src:///browser/components/minedownloads/MineMediaRegistry.sys.mjs";
 import { MineDownloadService } from "moz-src:///browser/components/minedownloads/MineDownloadService.sys.mjs";
+import {
+  parseTrack,
+  pickVideo,
+  toInfo,
+} from "moz-src:///browser/components/minedownloads/MineMetaVideo.sys.mjs";
+import { buildChoices } from "moz-src:///browser/components/minedownloads/YtDlp.sys.mjs";
+import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 
 const STREAM_TYPE = /mpegurl|dash\+xml/i;
 const STREAM_URL = /\.(m3u8|mpd)(?:[?#]|$)/i;
 const MAX_STREAMS = 3;
+// Pages of Facebook and Instagram that yt-dlp cannot read: stories, the feed.
+const META_ONLY =
+  /^https:\/\/([\w-]+\.)?(facebook|instagram)\.com\/(stories\/|[?#]|$)/;
+// The picture of a video often arrives before its sound.
+const TRACK_TRIES = 8;
+const TRACK_WAIT_MS = 500;
 const HIDDEN_PERMISSION = "minemedia-button";
 
 /** Validates media messages in the parent and preserves origin attributes. */
@@ -19,7 +32,11 @@ export class MineMediaParent extends JSWindowActorParent {
 
   receiveMessage(message) {
     if (message.name === "MineMedia:Probe") {
-      return this.#probe(message.data?.url, message.data?.youTubeId);
+      return this.#probe(
+        message.data?.url,
+        message.data?.youTubeId,
+        message.data?.source
+      );
     }
     if (message.name === "MineMedia:MoveButton") {
       this.#moveButton(message.data);
@@ -228,17 +245,65 @@ export class MineMediaParent extends JSWindowActorParent {
     };
   }
 
+  #metaTracks() {
+    return MineMediaRegistry.list(this.browsingContext.id).filter(item =>
+      parseTrack(item.url)
+    );
+  }
+
+  /**
+   * The Facebook or Instagram video being watched, from the pieces its
+   * player fetched.
+   *
+   * @param {string} source the <video>'s source, "" for the largest video
+   * @param {boolean} wait its first pieces may still be on their way
+   * @returns {Promise<?object>} see pickVideo()
+   */
+  async #metaVideo(source, wait) {
+    let video = null;
+    for (let i = 0; i < (wait ? TRACK_TRIES : 1); i++) {
+      if (i) {
+        await new Promise(resolve => setTimeout(resolve, TRACK_WAIT_MS));
+      }
+      const items = this.#metaTracks();
+      if (!items.length) {
+        continue;
+      }
+      let player;
+      try {
+        player = await this.sendQuery("MineMedia:Player", { source });
+      } catch {
+        return null;
+      }
+      // From the content process, so not trusted: it only picks between
+      // addresses the network sniffer saw.
+      video = pickVideo(items, {
+        ids: Array.isArray(player?.ids) ? player.ids.map(String) : [],
+        duration: Number(player?.duration) || 0,
+      });
+      if (
+        video?.tracks.some(t => t.hasVideo) &&
+        video.tracks.some(t => t.hasAudio)
+      ) {
+        break;
+      }
+    }
+    return video?.tracks.some(t => t.hasVideo) ? video : null;
+  }
+
   /**
    * Lists what this document's video can be saved as:
    * - yt-dlp's reading of the page (YouTube, Facebook, TikTok... MSE
    *   players included), one choice per height plus MP3;
    * - HLS / DASH streams the network sniffer caught;
+   * - the pieces of a Facebook or Instagram video without its own page;
    * - the file itself when a <video> plays a plain http(s) file.
    *
    * @param {string} mediaUrl the <video>'s current source
    * @param {string} [youTubeId] what a YouTube player says it plays
+   * @param {string} [source] the same as mediaUrl, blob: included
    */
-  async #probe(mediaUrl, youTubeId = "") {
+  async #probe(mediaUrl, youTubeId = "", source = "") {
     if (!this.#enabled()) {
       return { status: "failed" };
     }
@@ -251,12 +316,15 @@ export class MineMediaParent extends JSWindowActorParent {
     let status = "unsupported";
     let message = "";
     let result = null;
+    const metaOnly = META_ONLY.test(pageUrl);
     try {
-      result = await MineDownloadService.probeVideo(
-        pageUrl,
-        this.browsingContext.originAttributes
-      );
-      if (result.drm) {
+      result = metaOnly
+        ? null
+        : await MineDownloadService.probeVideo(
+            pageUrl,
+            this.browsingContext.originAttributes
+          );
+      if (result?.drm) {
         return { status: "drm" };
       }
     } catch (ex) {
@@ -276,6 +344,18 @@ export class MineMediaParent extends JSWindowActorParent {
       // faster, over several connections.
       choices = choices.filter(c => c.audioOnly);
     }
+    let info = null;
+    if (!choices.length && !direct) {
+      const video = await this.#metaVideo(source, metaOnly);
+      if (video) {
+        info = toInfo(video);
+        choices = buildChoices(info).choices.map(c => ({
+          ...c,
+          pageUrl,
+          referrer: pageUrl,
+        }));
+      }
+    }
     if (!choices.length && !direct) {
       const streams = await this.#probeStreams(pageUrl);
       choices = streams.choices;
@@ -290,6 +370,7 @@ export class MineMediaParent extends JSWindowActorParent {
         "",
       choices,
       direct,
+      info,
     };
     const list = choices.map(c => ({
       id: c.id,
@@ -323,6 +404,17 @@ export class MineMediaParent extends JSWindowActorParent {
       : { status, message };
   }
 
+  /**
+   * Players start with a small picture and move to a better one: what was
+   * fetched since the list was made counts too.
+   *
+   * @param {object} info from toInfo()
+   */
+  #latestInfo(info) {
+    const video = pickVideo(this.#metaTracks(), { ids: [info.id] });
+    return video?.tracks.length >= info.formats.length ? toInfo(video) : info;
+  }
+
   async #start(choiceId) {
     const probed = this.#probed;
     if (!probed || typeof choiceId !== "string" || !this.#enabled()) {
@@ -342,6 +434,7 @@ export class MineMediaParent extends JSWindowActorParent {
         pageUrl: choice.pageUrl,
         choice,
         referrer: choice.referrer,
+        info: probed.info && this.#latestInfo(probed.info),
         title: probed.title,
         originAttributes: this.browsingContext.originAttributes,
       });

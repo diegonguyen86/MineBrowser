@@ -21,6 +21,7 @@ MOZ_SRC_FILES += [
     "MineMediaRegistry.sys.mjs",
     "MineMediaSniffer.sys.mjs",
     "MineMemory.sys.mjs",
+    "MineMetaVideo.sys.mjs",
     "MineUpdater.sys.mjs",
     "YtDlp.sys.mjs",
 ]

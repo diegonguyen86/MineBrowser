@@ -17,6 +17,10 @@ const PREF_SHOWN = "minebrowser.media.button";
 const PREF_X = "minebrowser.media.buttonX";
 const PREF_Y = "minebrowser.media.buttonY";
 const HIDDEN_PERMISSION = "minemedia-button";
+// How far to look for a video's id in the data of a React page.
+const MAX_COMPONENTS = 80;
+const MAX_PROPS = 300;
+const MAX_IDS = 200;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const BAR_STYLE =
@@ -91,6 +95,8 @@ export class MineMediaChild extends JSWindowActorChild {
         (a, b) => area(b) - area(a)
       );
       return video ? this.#youTubeId(video) : "";
+    } else if (message.name === "MineMedia:Player") {
+      return this.#player(message.data?.source);
     }
     return undefined;
   }
@@ -465,6 +471,71 @@ export class MineMediaChild extends JSWindowActorChild {
   }
 
   /**
+   * What a Facebook or Instagram player says about its video. Their pages are
+   * made with React, which keeps the data of every component on the elements.
+   *
+   * @param {string} source the video's source, "" for the largest video
+   * @returns {?{ids: string[], duration: number}} every id in the components
+   *   around the video, the closest first
+   */
+  #player(source) {
+    const area = v => v.clientWidth * v.clientHeight;
+    const all = [...this.#entries.keys()].sort((a, b) => area(b) - area(a));
+    const video = source
+      ? all.find(v => (v.currentSrc || v.src) === source)
+      : all[0];
+    if (!video) {
+      return null;
+    }
+    const ids = new Set();
+    try {
+      const raw = Cu.waiveXrays(video);
+      const key = Object.getOwnPropertyNames(raw).find(k =>
+        k.startsWith("__reactFiber$")
+      );
+      let fiber = key && raw[key];
+      for (let i = 0; fiber && i < MAX_COMPONENTS; i++, fiber = fiber.return) {
+        this.#collectIds(fiber.memoizedProps, ids);
+      }
+    } catch {
+      // Not what we expect: the length may still tell the video.
+    }
+    return { ids: [...ids], duration: video.duration };
+  }
+
+  /**
+   * @param {object} props of one component
+   * @param {Set<string>} ids
+   */
+  #collectIds(props, ids) {
+    let level = [props];
+    for (let depth = 0, seen = 0; depth < 3; depth++) {
+      const next = [];
+      for (const object of level) {
+        if (!object || typeof object !== "object" || Node.isInstance(object)) {
+          continue;
+        }
+        for (const name of Object.getOwnPropertyNames(object)) {
+          if (++seen > MAX_PROPS || ids.size >= MAX_IDS) {
+            return;
+          }
+          // "children" are other components, "_owner" leads to all of them.
+          if (name === "children" || name === "_owner") {
+            continue;
+          }
+          const value = object[name];
+          if (typeof value === "string" && /^\d{8,25}$/.test(value)) {
+            ids.add(value);
+          } else if (typeof value === "object") {
+            next.push(value);
+          }
+        }
+      }
+      level = next;
+    }
+  }
+
+  /**
    * What a probe answers for: the page and the element's source.
    *
    * @param {object} entry
@@ -502,6 +573,7 @@ export class MineMediaChild extends JSWindowActorChild {
       result = await this.sendQuery("MineMedia:Probe", {
         url: this.#mediaUrl(entry),
         youTubeId: entry.youTubeId,
+        source: entry.url,
       });
     } catch {}
     if (entry.probe !== probe || !entry.wrapper.isConnected) {

@@ -28,6 +28,7 @@ Agent cập nhật file này sau mỗi task (xem `docs/07-quy-trinh-tu-chay.md`)
 | T3.3 | Giao diện Bé Thuyền + thẻ ngủ tiết kiệm RAM | done | | theme.css, shell.css, newtab.*, MineMemory.sys.mjs, patch 0104/0105 (D-016); mochitest PASS |
 | T3.4 | Tự nhường RAM cho game | done | | MineGame*.sys.mjs (D-017); mochitest, xpcshell PASS; đo với cửa sổ toàn màn hình giả, chưa đo FPS game thật |
 | T3.6 | Bỏ viền cửa sổ, kéo thả trang ở thẻ mới | done | | D-019; mochitest 277, xpcshell PASS |
+| T4.5 | Tải story, video bảng tin Facebook/Instagram | partial | | D-020; test PASS; tải thật 2 video Facebook công khai; chưa thử trên story thật và Instagram (cần đăng nhập) |
 | T3.5 | Tiếng Việt, sửa trang ở thẻ mới, kéo/ẩn nút tải | done | | D-018; mochitest 254, xpcshell PASS; thử YouTube thật với trình phát thu nhỏ |
 | T3.2 | Extension compatibility baseline | partial | | smoke test MV2/MV3 (background + storage) PASS; chưa test popup/content script/options/sidebar/theme |
 | T4.1 | Network sniffer | partial | | response observer + registry theo tab + test PASS; chưa đo ảnh hưởng benchmark (<1%) |

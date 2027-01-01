@@ -417,6 +417,79 @@ add_task(async function test_quality_menu() {
   }
 });
 
+add_task(async function test_meta_video() {
+  // A Facebook story: yt-dlp cannot read the page, the player's own data and
+  // the pieces it fetched tell the video.
+  const real = {
+    probeVideo: MineDownloadService.probeVideo,
+    addVideo: MineDownloadService.addVideo,
+  };
+  const started = [];
+  MineDownloadService.probeVideo = async url => {
+    throw new Error("Unsupported URL: " + url);
+  };
+  MineDownloadService.addVideo = async request => {
+    started.push(request);
+    return "stub-id";
+  };
+  registerCleanupFunction(() => Object.assign(MineDownloadService, real));
+  try {
+    await BrowserTestUtils.withNewTab(base + "/blob", async browser => {
+      await SpecialPowers.spawn(browser, [], () => {
+        const page = Cu.waiveXrays(content);
+        const video = page.document.querySelector("video");
+        video.__reactFiber$x1 = Cu.cloneInto(
+          {
+            memoizedProps: { playerID: "id-1" },
+            return: {
+              memoizedProps: { video: { videoFBID: "1234567890" } },
+              return: { memoizedProps: { next: "2234567890" } },
+            },
+          },
+          page
+        );
+      });
+      const contextId = browser.browsingContext.id;
+      const fetched = (id, tag) => {
+        const efg = btoa(
+          JSON.stringify({ vencode_tag: tag, video_id: id, bitrate: 1000 })
+        );
+        MineMediaRegistry.add({
+          contextId,
+          url: `https://video.xx.fbcdn.net/${id}-${tag}.mp4?efg=${encodeURIComponent(efg)}&oe=1&bytestart=0&byteend=9`,
+          contentType: "video/mp4",
+        });
+      };
+      for (const id of ["1234567890", "2234567890"]) {
+        fetched(id, "dash_baseline_3_v1");
+        fetched(id, "dash_ln_heaac_vbr3_audio");
+      }
+      const control = await waitForControl(
+        browser,
+        c => c.visible && !/…/.test(c.quality)
+      );
+      is(control.quality, "Best ▾", "the story can be saved");
+      // The player moves to a better picture after the list was made.
+      fetched("1234567890", "dash_vp9-basic-gen2_1080p");
+      const status = await clickControl(browser);
+      ok(/added/i.test(status), `status: ${status}`);
+      const [{ info: found, pageUrl }] = started;
+      is(pageUrl, base + "/blob", "page URL comes from the parent");
+      is(found.id, "1234567890", "the video being watched, not the next one");
+      is(found.formats.length, 3, "both pictures and the sound");
+      ok(
+        found.formats.every(f => f.url.endsWith("&oe=1")),
+        "whole files, not pieces"
+      );
+      const actor =
+        browser.browsingContext.currentWindowGlobal.getActor("MineMedia");
+      is((await actor.probeForPanel()).status, "choices", "panel too");
+    });
+  } finally {
+    Object.assign(MineDownloadService, real);
+  }
+});
+
 add_task(async function test_probe_error_is_shown() {
   const real = { probeVideo: MineDownloadService.probeVideo };
   MineDownloadService.probeVideo = async () => {
