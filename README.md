@@ -2,6 +2,8 @@
 
 # MineBrowser
 
+> **Dự án đã dừng từ 01/01/2027.** Không còn bản vá bảo mật mới, nên không dùng trình duyệt này để lướt web hằng ngày. Mã nguồn giữ lại để tham khảo.
+
 Trình duyệt cho Windows dùng lõi Firefox (Gecko), có sẵn trình tải xuống đa luồng và nút tải video ngay trên trang.
 
 > Dự án cá nhân, đang phát triển. Không liên kết với Mozilla. "Firefox" là thương hiệu của Mozilla Foundation.
