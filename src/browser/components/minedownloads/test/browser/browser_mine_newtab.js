@@ -136,3 +136,117 @@ add_task(async function test_add_change_and_remove_a_site() {
     await shows("example.com", false);
   });
 });
+
+add_task(async function test_drag_and_drop() {
+  const { NewTabUtils } = ChromeUtils.importESModule(
+    "resource://gre/modules/NewTabUtils.sys.mjs"
+  );
+  const { pinnedLinks } = NewTabUtils;
+  const clean = () => {
+    pinnedLinks.links.splice(0);
+    pinnedLinks.save();
+  };
+  registerCleanupFunction(clean);
+  clean();
+  ["a", "b", "c"].forEach((label, i) =>
+    pinnedLinks.pin({ url: `https://${label}.example.org/`, label }, i)
+  );
+  const saved = () => pinnedLinks.links.map(link => link.label).join("");
+
+  await BrowserTestUtils.withNewTab("about:newtab", async browser => {
+    const win = browser.contentWindow;
+    const doc = browser.contentDocument;
+    const shown = () =>
+      [...doc.querySelectorAll("a.site span")]
+        .map(span => span.textContent)
+        .join("");
+    const tile = label =>
+      [...doc.querySelectorAll("a.site")].find(
+        a => a.querySelector("span").textContent === label
+      );
+    const fire = (type, target, dataTransfer, over = target) => {
+      const { left, top, width, height } = over.getBoundingClientRect();
+      const event = new win.DragEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer,
+        clientX: left + width / 2,
+        clientY: top + height / 2,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const order = text =>
+      BrowserTestUtils.waitForCondition(
+        () => shown().startsWith(text) && !doc.querySelector(".dragged"),
+        `order is ${text}`
+      );
+    // The page draws its tiles anew after every drag.
+    const redrawn = async action => {
+      const old = tile("b");
+      action();
+      await BrowserTestUtils.waitForCondition(
+        () => !old.isConnected && tile("b"),
+        "tiles are drawn again"
+      );
+    };
+    await order("abc");
+
+    info("move the first site to the end");
+    let data = new win.DataTransfer();
+    fire("dragstart", tile("a"), data);
+    fire("dragover", tile("c"), data);
+    ok(shown().startsWith("bca"), "tiles make room while dragging");
+    is(saved(), "abc", "nothing is stored before the drop");
+    ok(fire("drop", tile("a"), data).defaultPrevented, "the drop is taken");
+    await redrawn(() => fire("dragend", tile("a"), data));
+    await order("bca");
+    is(saved(), "bca", "the new order is stored");
+
+    info("give up");
+    await Promise.all(doc.getAnimations().map(a => a.finished));
+    data = new win.DataTransfer();
+    fire("dragstart", tile("a"), data);
+    fire("dragover", tile("b"), data);
+    ok(shown().startsWith("abc"), "moved to the front");
+    await redrawn(() => fire("dragend", tile("a"), data));
+    await order("bca");
+
+    info("a near miss must not open the site");
+    data = new win.DataTransfer();
+    fire("dragstart", tile("a"), data);
+    ok(
+      fire("dragover", doc.body, data).defaultPrevented &&
+        fire("drop", doc.body, data).defaultPrevented,
+      "drops next to the tiles are taken too"
+    );
+    await redrawn(() => fire("dragend", tile("a"), data));
+    await order("bca");
+
+    info("drop a link from elsewhere");
+    data = new win.DataTransfer();
+    data.setData("text/x-moz-url", "https://d.example.org/\nd");
+    ok(
+      fire("dragover", doc.getElementById("sites"), data).defaultPrevented,
+      "links are welcome"
+    );
+    await redrawn(() => fire("drop", doc.getElementById("sites"), data));
+    await order("bcad");
+    is(saved(), "bcad", "the link became a site");
+
+    info("with the mouse, through a real drag session");
+    await Promise.all(doc.getAnimations().map(a => a.finished));
+    await EventUtils.synthesizePlainDragAndDrop({
+      srcElement: tile("d"),
+      destElement: tile("b"),
+      srcWindow: win,
+      destWindow: win,
+      // The corners of a tile are round.
+      srcX: 40,
+      srcY: 40,
+    });
+    await order("dbca");
+    is(saved(), "dbca", "the order is stored");
+    is(browser.currentURI.spec, "about:newtab", "and no site was opened");
+  });
+});

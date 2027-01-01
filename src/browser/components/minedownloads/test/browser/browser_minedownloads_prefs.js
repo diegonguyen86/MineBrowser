@@ -27,6 +27,19 @@ async function settled(el) {
   await el.controlEl?.updateComplete;
 }
 
+add_task(async function test_home_pane_is_not_empty() {
+  const tab = await BrowserTestUtils.openNewForegroundTab(
+    gBrowser,
+    "about:preferences#home"
+  );
+  const doc = tab.linkedBrowser.contentDocument;
+  await TestUtils.waitForCondition(() => {
+    const group = doc.querySelector('setting-group[groupid="startupHome"]');
+    return group?.getBoundingClientRect().height > 0;
+  }, "startup settings are shown");
+  BrowserTestUtils.removeTab(tab);
+});
+
 add_task(async function test_prefs_block() {
   registerCleanupFunction(() => {
     for (const name of [

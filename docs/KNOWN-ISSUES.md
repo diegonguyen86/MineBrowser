@@ -11,6 +11,7 @@ Agent thêm mục khi phát hiện lỗi/hạn chế chưa sửa trong task hi�
 - [T2.6] Proxy: hỏi Necko proxy cho từng URL (thủ công, PAC, tự dò, hệ thống đều được). Proxy SOCKS/HTTPS → để Firefox tải. Proxy HTTP cần đăng nhập: aria2 không có mật khẩu nên lượt tải sẽ lỗi. — thấp.
 
 ## Lỗi phát sinh
+- [T3.4] `browser_mine_game.js` từng treo một lần ở bước mở trang thử đầu tiên khi chạy cả bộ; năm lượt sau đều qua, chưa rõ nguyên nhân. — thấp.
 - [D-018] Khoảng 2% chuỗi của Firefox chưa có tiếng Việt, chủ yếu ở trang kỹ thuật (about:webauthn, about:webrtc) và thông báo cho lập trình viên. — thấp.
 - [D-018] Việc nhận ra video trong trình phát thu nhỏ của YouTube chỉ được thử tay trên trang thật, chưa có test tự động. — trung bình.
 - [D-018] Ở góc mặc định, nút tải che nút đóng của trình phát thu nhỏ YouTube; kéo nút đi chỗ khác. — thấp.

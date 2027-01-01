@@ -56,3 +56,43 @@ add_task(async function test_minebrowser_shell_keeps_core_controls() {
     "MineDownloads entry remains visible"
   );
 });
+
+add_task(async function test_no_frame_around_the_window() {
+  const win = await BrowserTestUtils.openNewBrowserWindow();
+  const doc = win.document;
+  const box = selector => doc.querySelector(selector).getBoundingClientRect();
+  Assert.ok(
+    doc.documentElement.hasAttribute("minebrowser-shell"),
+    "a new window has the shell"
+  );
+  const toolbox = box("#navigator-toolbox");
+  Assert.equal(toolbox.left, 0, "toolbars start at the left edge");
+  Assert.equal(toolbox.top, 0, "toolbars start at the top edge");
+  Assert.equal(toolbox.right, win.innerWidth, "and end at the right edge");
+
+  const tab = win.gBrowser.selectedTab.getBoundingClientRect();
+  Assert.equal(
+    doc.elementFromPoint(tab.left + tab.width / 2, 0).closest("tab"),
+    win.gBrowser.selectedTab,
+    "the tab can be clicked at the very top of the window"
+  );
+  Assert.equal(
+    win.getComputedStyle(win.gBrowser.tabContainer, "::before").display,
+    "none",
+    "nothing keeps the first tab from the edge"
+  );
+  const page = win.gBrowser.selectedBrowser.getBoundingClientRect();
+  Assert.equal(page.left, 0, "the page has no frame on the left");
+  Assert.equal(page.right, win.innerWidth, "on the right");
+  Assert.equal(page.bottom, win.innerHeight, "and at the bottom");
+
+  const close = doc.querySelector("#TabsToolbar .titlebar-close");
+  if (BrowserTestUtils.isVisible(close)) {
+    Assert.equal(
+      doc.elementFromPoint(win.innerWidth - 1, 0).closest("toolbarbutton"),
+      close,
+      "the corner of the window closes it"
+    );
+  }
+  await BrowserTestUtils.closeWindow(win);
+});

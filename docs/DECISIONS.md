@@ -17,6 +17,12 @@ Mẫu:
 - Ảnh hưởng: file/tài liệu đã cập nhật theo
 ```
 
+## D-019 — Cửa sổ không viền, kéo thả ở thẻ mới (2027-01-01)
+- Giao diện bo tròn của Gecko (`browser.nova.enabled`) chừa 4 px quanh thanh công cụ và trang, nên góc màn hình không bấm trúng nút đóng. shell.css bỏ lề này; giữ biến `--chrome-window-gap` vì thanh bên còn dùng.
+- shell.css nạp lúc `browser-window-domcontentloaded`, trước khi vẽ, để cửa sổ không giật khi mở.
+- Kéo một ô sẽ ghim nó và mọi ô đứng trước nó; các ô phía sau vẫn theo thói quen duyệt web.
+- Patch 0106 bỏ nhóm cài đặt "homepage", "home", "customHomepage": chúng do trang thẻ mới của Mozilla đăng ký, mà trang đó không chạy.
+
 ## D-018 — Tiếng Việt đóng gói sẵn, nút tải video kéo và ẩn được (2026-12-30)
 - Bản dịch lấy từ mozilla-l10n/firefox-l10n đúng revision trong `l10n-changesets.json` (fetch.ps1), chuỗi của MineBrowser chép vào cạnh đó (apply.ps1), đóng gói bằng `mach package-multi-locale --locales en-US vi`. Không dùng langpack .xpi: gói đó mang tên Firefox và đã ký nên không sửa được.
 - `intl.locale.requested` mặc định là `vi`. Bản build không có tiếng Việt (mochitest) tự dùng en-US.

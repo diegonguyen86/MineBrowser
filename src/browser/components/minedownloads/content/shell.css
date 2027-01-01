@@ -68,3 +68,38 @@
   width: 12px;
   border: none;
 }
+
+/* Gecko's rounded design leaves a frame around the toolbars and the page. The
+ * tabs and the window buttons must reach the edge of the screen, where the
+ * pointer stops by itself. --chrome-window-gap stays: the sidebar uses it. */
+:root[minebrowser-shell] #navigator-toolbox {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+
+:root[minebrowser-shell] #browser {
+  padding: 0;
+}
+
+:root[minebrowser-shell] #tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer {
+  border: none;
+  border-radius: 0;
+}
+
+:root[minebrowser-shell][sidebar-expand-on-hover] #sidebar-container {
+  inset-block-end: 0;
+
+  &:not([sidebar-positionend]) {
+    inset-inline-start: 0;
+  }
+  &[sidebar-positionend] {
+    inset-inline-end: 0;
+  }
+}
+
+/* The line between the tabs and a button that MineBrowser does not show. */
+:root[minebrowser-shell] #TabsToolbar #tabbrowser-tabs[orient="horizontal"]::before {
+  /* Gecko's rule names that button, which makes it more specific. */
+  display: none !important;
+}

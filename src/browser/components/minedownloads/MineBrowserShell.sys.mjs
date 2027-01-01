@@ -16,17 +16,12 @@ const STYLESHEET = "chrome://browser/content/minedownloads/shell.css";
 class MineBrowserShellController {
   #windows = new WeakSet();
 
-  browserFirstWindowReady() {
-    for (const win of Services.wm.getEnumerator("navigator:browser")) {
-      this.#initWindow(win);
-    }
-  }
-
-  browserWindowDelayedStartup(win) {
-    this.#initWindow(win);
-  }
-
-  #initWindow(win) {
+  /**
+   * Runs before the window is painted, so nothing moves while it opens.
+   *
+   * @param {Window} win
+   */
+  browserWindowDOMContentLoaded(win) {
     if (this.#windows.has(win) || !win?.document?.documentElement) {
       return;
     }

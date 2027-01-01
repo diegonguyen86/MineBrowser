@@ -314,6 +314,13 @@ button:hover,
   position: relative;
   min-width: 0;
 }
+#sites li.dragged {
+  opacity: 0.35;
+}
+#sites.drop .add {
+  border-color: var(--focus);
+  background: var(--glass-hover);
+}
 .edit {
   position: absolute;
   inset: 4px 4px auto auto;
